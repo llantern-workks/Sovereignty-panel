@@ -1,0 +1,353 @@
+/* ============================================================
+   SOVEREIGNTY PANEL · MAP-ENHANCE.CSS v1.1
+   ============================================================
+   Улучшения карты: кнопка «К моей столице», маркеры игроков
+   в виде медальонов, hover-tooltip, пульсация онлайн-маркеров.
+
+   v1.1 (30.11.2026):
+     - ПОЧИНЕН БАГ «огромные головы и ники поверх карты».
+       Причина: у .map-marker / .map-marker-head не было ни одного
+       правила размера. Картинка mc-heads отдаётся 180×180 (параметр
+       ?size=32 API игнорирует), поэтому рендерилась «в натуральную
+       величину» и ещё умножалось на коэффициент зума — головы
+       занимали четверть карты, а подпись наследовала 16px.
+     - Маркеры теперь: медальон 32px, масштабируется через
+       --marker-counter (его считает app.js:updateMarkerScale),
+       т.е. на экране всегда MARKER_MIN..MAX px независимо от зума.
+     - Точка привязки — центр головы (раньше левый верхний угол,
+       из-за чего маркер был смещён от реальных координат игрока).
+     - Подпись скрыта, пока не наведёшь/не сфокусируешь маркер.
+     - Добавлены pointer-events: auto — без них overlay с
+       pointer-events: none «съедал» клики и hover: ни карточка
+       игрока, ни тултип не открывались.
+     ============================================================ */
+
+/* ------------------------------------------------------------
+   1. КНОПКА «К МОЕЙ СТОЛИЦЕ»
+   ------------------------------------------------------------ */
+.map-btn.btn-capital {
+    background: linear-gradient(180deg, #4f5cd9, #3a44a8);
+    border-color: #4f5cd9;
+    color: #fff;
+    font-weight: 600;
+}
+.map-btn.btn-capital:hover {
+    background: linear-gradient(180deg, #6366f1, #4f5cd9);
+    border-color: #818cf8;
+    box-shadow: 0 4px 18px rgba(99, 102, 241, .4);
+}
+
+/* ------------------------------------------------------------
+   2. МАРКЕРЫ ИГРОКОВ — медальоны
+   ------------------------------------------------------------
+   .map-marker      — нулевая точка-якорь в координатах игрока
+   .map-marker-content — сам медальон, масштабируется контр-зумом
+   ------------------------------------------------------------ */
+.map-marker {
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 2;
+    pointer-events: auto;      /* overlay выключен — включаем точечно */
+    cursor: pointer;
+    outline: none;
+}
+
+.map-marker-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;               /* MARKER_BASE_PX в app.js */
+    height: 32px;
+    transform: translate(-50%, -50%) scale(var(--marker-counter, 1));
+    transform-origin: 50% 50%;
+    display: block;
+    z-index: 1;
+    transition: filter .18s ease;
+}
+
+.map-marker:hover .map-marker-content,
+.map-marker:focus-visible .map-marker-content {
+    z-index: 6;
+    filter: brightness(1.08) saturate(1.05);
+}
+
+/* Голова игрока — круглый медальон в латунной оправе */
+.map-marker-head {
+    display: block;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 2px solid var(--marker-color, #C9A860);
+    border-radius: 50%;
+    background: var(--marker-coat, #241708);
+    object-fit: cover;
+    image-rendering: pixelated;
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, .55),
+        inset 0 0 0 1px rgba(0, 0, 0, .35);
+}
+
+/* Внешняя латунная оправа-плашка */
+.map-marker-content::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 1px solid rgba(201, 168, 96, .5);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Ореол вокруг онлайн-игрока */
+.map-marker-ring {
+    position: absolute;
+    inset: -34%;
+    border-radius: 50%;
+    border: 2px solid rgba(122, 160, 72, .85);
+    opacity: 0;
+    pointer-events: none;
+}
+.map-marker.online .map-marker-ring {
+    animation: markerRingPulse 2.8s cubic-bezier(.2, 1, .3, 1) infinite;
+}
+@keyframes markerRingPulse {
+    0%   { transform: scale(.72); opacity: .8; }
+    70%  { transform: scale(1.25); opacity: 0; }
+    100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* Игрок офлайн / позиция устарела — гасим медальон */
+.map-marker.stale .map-marker-head {
+    opacity: .6;
+    filter: grayscale(.5) sepia(.15);
+}
+.map-marker.stale .map-marker-content::after {
+    border-style: dashed;
+    opacity: .75;
+}
+
+/* Подпись: видна только при наведении, чтобы ник не лежал поверх карты */
+.map-marker-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translateX(-50%) translateY(-2px);
+    padding: 1px 7px;
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: #F4EBD3;
+    background: rgba(36, 23, 8, .9);
+    border: 1px solid var(--marker-color, #C9A860);
+    border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
+}
+.map-marker:hover .map-marker-label,
+.map-marker:focus-visible .map-marker-label {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ------------------------------------------------------------
+   3. HOVER-TOOLTIP ДЛЯ МАРКЕРОВ ИГРОКОВ
+   ------------------------------------------------------------
+   Плашка с ником, страной, координатами и балансом.
+   Живёт внутри .map-marker-content, поэтому масштабируется
+   вместе с медальоном и остаётся читаемой на любом зуме.
+   ------------------------------------------------------------ */
+.map-marker .marker-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: rgba(15, 17, 23, .96);
+    border: 1px solid var(--marker-color, rgba(99, 102, 241, .5));
+    color: #e8eaed;
+    padding: 8px 12px;
+    border-radius: 3px;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s cubic-bezier(.2, 1, .3, 1),
+                transform .18s cubic-bezier(.2, 1, .3, 1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+    z-index: 1000;
+    backdrop-filter: blur(6px);
+    text-align: left;
+    min-width: 140px;
+}
+.map-marker .marker-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(15, 17, 23, .96);
+}
+.map-marker:hover .marker-tooltip,
+.map-marker:focus-visible .marker-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+.marker-tooltip .mt-name {
+    font-weight: 700;
+    color: #fff;
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+.marker-tooltip .mt-country {
+    color: var(--accent-light);
+    font-weight: 500;
+}
+.marker-tooltip .mt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 3px;
+}
+.marker-tooltip .mt-row b {
+    color: #e8eaed;
+    font-weight: 600;
+}
+.marker-tooltip .mt-coord {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(201, 168, 96, .25);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    color: rgba(201, 168, 96, .85);
+}
+.marker-tooltip .mt-status {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+.marker-tooltip .mt-status.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.marker-tooltip .mt-status.offline { background: #8b91a6; }
+
+/* ------------------------------------------------------------
+   4. ПУЛЬСАЦИЯ ОНЛАЙН-МАРКЕРОВ
+   ------------------------------------------------------------ */
+.map-marker.online .map-marker-head {
+    animation: markerOnlinePulse 2.4s ease-in-out infinite;
+}
+@keyframes markerOnlinePulse {
+    0%, 100% {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, .7), 0 0 10px rgba(122, 160, 72, .4);
+    }
+    50% {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, .7), 0 0 18px rgba(122, 160, 72, .75);
+    }
+}
+
+/* ------------------------------------------------------------
+   5. ПЛАВНОЕ ПЕРЕМЕЩЕНИЕ МАРКЕРОВ
+   ------------------------------------------------------------ */
+.map-marker {
+    transition: left 1.2s cubic-bezier(.2, 1, .3, 1),
+                top 1.2s cubic-bezier(.2, 1, .3, 1),
+                opacity .25s;
+}
+
+/* ------------------------------------------------------------
+   6. СЧЁТЧИК ОНЛАЙН НА КАРТЕ
+   ------------------------------------------------------------ */
+.map-online-counter {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(15, 17, 23, .9);
+    border: 1px solid rgba(201, 168, 96, .35);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+    z-index: 20;
+    pointer-events: none;
+}
+.map-online-counter::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+    animation: counterDot 2s ease-in-out infinite;
+}
+@keyframes counterDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+}
+.map-online-counter b {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------
+   7. FULLSCREEN — скрываем контролы если надо
+   ------------------------------------------------------------ */
+.map-viewport:fullscreen .map-online-counter {
+    bottom: 24px;
+    left: 24px;
+    font-size: 13px;
+    padding: 8px 14px;
+}
+
+/* ------------------------------------------------------------
+   8. RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 640px) {
+    /* На тач-устройствах hover нет — тултип бесполезен, а ник
+       нужен, чтобы понимать, чей медальон. Показываем подпись. */
+    .map-marker .marker-tooltip {
+        display: none;
+    }
+    .map-marker-label {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        font-size: 9px;
+        border-radius: 2px;
+    }
+    .map-online-counter {
+        bottom: 8px;
+        left: 8px;
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+}
+
+/* ------------------------------------------------------------
+   9. PREFERS-REDUCED-MOTION / NO-ANIMATIONS
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .map-marker.online .map-marker-ring,
+    .map-marker.online .map-marker-head,
+    .map-online-counter::before {
+        animation: none !important;
+    }
+    .map-marker.online .map-marker-ring { opacity: .45; }
+}
+html.no-animations .map-marker.online .map-marker-ring,
+html.no-animations .map-marker.online .map-marker-head,
+html.no-animations .map-online-counter::before {
+    animation: none !important;
+}
+html.no-animations .map-marker.online .map-marker-ring { opacity: .45; }

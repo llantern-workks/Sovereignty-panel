@@ -1,0 +1,160 @@
+/* ============================================================
+   SOVEREIGNTY PANEL · HERALDRY.CSS v1.0
+   ============================================================
+   Визуальная индивидуальность «государственной канцелярии»:
+   сургучная печать у названия, восковая черта под активной
+   вкладкой, римские номера на карточках, буквицы в тексте,
+   пергаментная виньетка на карте и латунный скроллбар.
+
+   Файл только добавляет декор: разметка не меняется, все цвета
+   берутся из переменных style.css, поэтому светлая и тёмная
+   темы работают без отдельных правил.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. СУРГУЧНАЯ ПЕЧАТЬ У НАЗВАНИЯ СЕРВЕРА
+   ------------------------------------------------------------ */
+header h1::before {
+    content: "";
+    display: inline-block;
+    width: 1.22em;
+    height: 1.22em;
+    margin-right: .42em;
+    vertical-align: -.22em;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><radialGradient id='w' cx='35%25' cy='28%25' r='78%25'><stop offset='0' stop-color='%23B83030'/><stop offset='.55' stop-color='%238B2020'/><stop offset='1' stop-color='%235E1414'/></radialGradient></defs><circle cx='32' cy='32' r='29' fill='url(%23w)' stroke='%23C9A860' stroke-width='2'/><circle cx='32' cy='32' r='23.5' fill='none' stroke='%23F4EBD3' stroke-width='.9' stroke-dasharray='1.4 2.6' opacity='.5'/><text x='32' y='42.5' text-anchor='middle' font-family='Georgia, serif' font-size='26' fill='%23F4EBD3' opacity='.92'>S</text></svg>");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45));
+    -webkit-text-fill-color: initial;
+}
+
+/* ------------------------------------------------------------
+   2. ВОСКОВАЯ ЧЕРТА ПОД АКТИВНОЙ ВКЛАДКОЙ
+   ------------------------------------------------------------ */
+.nav-btn {
+    position: relative;
+}
+.nav-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        var(--wax) 22%,
+        var(--wax-light) 50%,
+        var(--wax) 78%,
+        transparent 100%);
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   3. РИМСКИЕ НОМЕРА НА КАРТОЧКАХ СТАТИСТИКИ
+   ------------------------------------------------------------
+   Счётчик идёт по DOM, поэтому номера не нужно писать в разметке.
+   ------------------------------------------------------------ */
+.stats-grid {
+    counter-reset: statcard;
+}
+.stat-card {
+    counter-increment: statcard;
+}
+.stat-card::after {
+    content: counter(statcard, upper-roman);
+    position: absolute;
+    right: 14px;
+    bottom: 8px;
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 12px;
+    letter-spacing: .14em;
+    color: var(--brass);
+    opacity: .6;
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   4. БУКВИЦЫ
+   ------------------------------------------------------------ */
+.about-lead::first-letter,
+.guide-section > p:first-of-type::first-letter {
+    float: left;
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 3.2em;
+    line-height: .84;
+    padding: .04em .12em 0 0;
+    color: var(--wax);
+    text-shadow: 0 1px 0 rgba(244, 235, 211, .6);
+}
+
+/* На узких экранах буквица съедает строку — отключаем. */
+@media (max-width: 560px) {
+    .about-lead::first-letter,
+    .guide-section > p:first-of-type::first-letter {
+        float: none;
+        font-size: inherit;
+        line-height: inherit;
+        padding: 0;
+        color: inherit;
+        text-shadow: none;
+    }
+}
+
+/* ------------------------------------------------------------
+   5. ПЕРГАМЕНТНАЯ ВИНЬЕТКА НА КАРТЕ
+   ------------------------------------------------------------
+   z-index 8 — выше тайлов и ночного слоя, ниже маркеров (9)
+   и панелей управления (20). Клики не перехватывает.
+   ------------------------------------------------------------ */
+.map-viewport::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    border-radius: 2px;
+    background: radial-gradient(ellipse at 50% 46%,
+        rgba(42, 26, 15, 0) 54%,
+        rgba(42, 26, 15, .16) 82%,
+        rgba(42, 26, 15, .34) 100%);
+    box-shadow:
+        inset 0 0 48px rgba(42, 26, 15, .35),
+        inset 0 0 0 1px rgba(201, 168, 96, .35);
+}
+
+/* В полноэкранном режиме виньетка мягче — экран большой. */
+.map-viewport:fullscreen::after {
+    box-shadow:
+        inset 0 0 90px rgba(42, 26, 15, .4),
+        inset 0 0 0 2px rgba(201, 168, 96, .3);
+}
+
+/* ------------------------------------------------------------
+   6. ЛАТУННЫЙ СКРОЛЛБАР
+   ------------------------------------------------------------
+   Локальные скроллбары (event-log, chronicles, passport) заданы
+   более точными селекторами и остаются как есть.
+   ------------------------------------------------------------ */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brass) var(--parch-3);
+}
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+::-webkit-scrollbar-track {
+    background: var(--parch-3);
+    border-left: 1px solid var(--parch-4);
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--brass-light), var(--brass-dark));
+    border: 2px solid var(--parch-3);
+    border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--brass), var(--brass-dark));
+}

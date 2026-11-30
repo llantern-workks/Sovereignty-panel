@@ -1,0 +1,25 @@
+{
+  "name": "Sovereignty Panel",
+  "short_name": "Sovereignty",
+  "description": "Панель политического сервера Minecraft: страны, войны, экономика, карта мира и хроники.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2A1A0F",
+  "theme_color": "#5E4224",
+  "icons": [
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
