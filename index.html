@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+    <title>Панель сервера</title>
+
+    <script>
+    (function () {
+        try {
+            var mode = localStorage.getItem('panel_theme') || 'auto';
+            var effective = mode;
+            if (mode === 'auto') {
+                effective = window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', effective);
+            document.documentElement.setAttribute('data-theme-mode', mode);
+        } catch (e) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    })();
+    </script>
+
+    <script>
+    (function () {
+        try {
+            if (localStorage.getItem('panel_animations') === '0') {
+                document.documentElement.classList.add('no-animations');
+            }
+        } catch (e) {}
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="favicon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="mask-icon" href="favicon.svg" color="#8B2020">
+    <meta name="apple-mobile-web-app-title" content="Sovereignty">
+    <meta name="application-name" content="Sovereignty Panel">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#5E4224">
+
+    <link rel="stylesheet" href="style.css?v=6.3">
+    <link rel="stylesheet" href="panel-icons.css?v=1.4">
+    <link rel="stylesheet" href="panel-loading.css?v=2.0">
+    <link rel="stylesheet" href="panel-detail.css?v=2.1">
+    <link rel="stylesheet" href="legend.css?v=1.0">
+    <link rel="stylesheet" href="map-enhance.css?v=1.1">
+    <link rel="stylesheet" href="country-cards.css?v=1.1">
+    <link rel="stylesheet" href="country-passport.css?v=1.2">
+    <link rel="stylesheet" href="chronicles.css?v=1.0">
+    <link rel="stylesheet" href="world-timeline.css?v=1.1">
+    <link rel="stylesheet" href="event-log-24h.css?v=1.0">
+    <link rel="stylesheet" href="active-wars.css?v=1.0">
+    <link rel="stylesheet" href="country-compare.css?v=1.0">
+    <link rel="stylesheet" href="country-sparkline.css?v=1.0">
+    <link rel="stylesheet" href="guide-enhance.css?v=1.3">
+    <link rel="stylesheet" href="panel-settings.css?v=1.0">
+    <link rel="stylesheet" href="panel-export.css?v=1.0">
+    <link rel="stylesheet" href="home.css?v=1.2">
+    <link rel="stylesheet" href="mobile.css?v=1.2">
+    <link rel="stylesheet" href="mobile-overflow-fix.css?v=1.0">
+    <link rel="stylesheet" href="panel-animations.css?v=2.0">
+    <link rel="stylesheet" href="theme-switcher.css?v=2.0">
+    <link rel="stylesheet" href="z-fix.css?v=1.0">
+    <link rel="stylesheet" href="perf-overrides.css?v=1.0">
+    <link rel="stylesheet" href="heraldry.css?v=1.0">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-row">
+                <h1 id="server-name">Загрузка...</h1>
+                <nav class="main-nav">
+                    <button class="nav-btn active" data-tab="home" data-icon="home">Главная</button>
+                    <button class="nav-btn" data-tab="about" data-icon="info">О нас</button>
+                    <button class="nav-btn" data-tab="countries" data-icon="landmark">Страны</button>
+                    <button class="nav-btn" data-tab="map" data-icon="map">Карта</button>
+                    <button class="nav-btn" data-tab="players" data-icon="users">Игроки</button>
+                    <button class="nav-btn" data-tab="chronicles" data-icon="scroll">Хроники</button>
+                    <button class="nav-btn" data-tab="guide" data-icon="book">Гайд</button>
+                    <button class="nav-btn" data-tab="commands" data-icon="keyboard">Команды</button>
+                    <button class="nav-btn" data-tab="activity" data-icon="flame">Активность</button>
+                </nav>
+            </div>
+            <div class="header-meta">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему"></button>
+                <button class="ps-btn" id="panel-settings-btn" type="button" aria-label="Настройки" title="Настройки">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+                <span class="badge" id="online-badge">Онлайн: —</span>
+                <span class="badge" id="updated-badge">Обновлено: —</span>
+                <button class="badge btn-badge" id="refresh-btn">Обновить</button>
+                <a class="badge btn-badge discord-badge" href="https://discord.gg/DqmwdpBp3" target="_blank" rel="noopener" title="Discord сервера" data-icon="discord" data-icon-size="16">Discord</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="tab-content active" id="tab-home">
+            <div class="home-hero">
+                <h1 class="home-hero-title">Страна зовёт</h1>
+                <p class="home-hero-tagline">Стратегия, экономика и войны в одном мире</p>
+                <p class="home-hero-description">
+                    Захватывай землю, качай экономику, заключай союзы и объявляй войны.
+                    Тут каждый сам решает, кем ему быть: мирным торговцем или грозным завоевателем.
+                    Начни с одного чанка и дойди до империи.
+                </p>
+                <div class="home-ip-badge">
+                    <span class="home-ip-label">IP сервера</span>
+                    <code class="home-ip-address" id="home-ip-address">sovereignty.millida.host</code>
+                    <button class="home-ip-copy" id="home-ip-copy"
+                            data-copy-ip="sovereignty.millida.host"
+                            type="button">Копировать</button>
+                </div>
+            </div>
+
+            <div class="home-buttons">
+                <button class="home-nav-btn" data-home-tab="about">
+                    <div class="home-nav-icon" data-icon="info" data-icon-size="28"></div>
+                    <div class="home-nav-title">О сервере</div>
+                    <div class="home-nav-desc">Механики, экономика, войны и то, что нас отличает</div>
+                </button>
+                <button class="home-nav-btn" data-home-tab="guide">
+                    <div class="home-nav-icon" data-icon="book" data-icon-size="28"></div>
+                    <div class="home-nav-title">Гайд</div>
+                    <div class="home-nav-desc">Пошаговый старт и все команды с примерами</div>
+                </button>
+                <button class="home-nav-btn" data-home-tab="countries">
+                    <div class="home-nav-icon" data-icon="landmark" data-icon-size="28"></div>
+                    <div class="home-nav-title">Страны</div>
+                    <div class="home-nav-desc">Рейтинг по территории, казне и активности</div>
+                </button>
+                <button class="home-nav-btn" data-home-tab="map">
+                    <div class="home-nav-icon" data-icon="map" data-icon-size="28"></div>
+                    <div class="home-nav-title">Карта мира</div>
+                    <div class="home-nav-desc">Все территории, столицы, битвы и границы</div>
+                </button>
+                <button class="home-nav-btn" data-home-tab="players">
+                    <div class="home-nav-icon" data-icon="users" data-icon-size="28"></div>
+                    <div class="home-nav-title">Игроки</div>
+                    <div class="home-nav-desc">Кто играет, где и с какой страной</div>
+                </button>
+                <button class="home-nav-btn" data-home-tab="activity">
+                    <div class="home-nav-icon" data-icon="flame" data-icon-size="28"></div>
+                    <div class="home-nav-title">Активность</div>
+                    <div class="home-nav-desc">Джекпот, войны, покер и награды за головы</div>
+                </button>
+            </div>
+
+            <section class="stats-grid">
+                <div class="stat-card"><div class="stat-icon" data-icon="landmark" data-icon-size="22"></div><div class="stat-value" id="countries-count">—</div><div class="stat-label">Стран</div></div>
+                <div class="stat-card"><div class="stat-icon" data-icon="map" data-icon-size="22"></div><div class="stat-value" id="total-claims">—</div><div class="stat-label">Всего чанков</div></div>
+                <div class="stat-card"><div class="stat-icon" data-icon="money" data-icon-size="22"></div><div class="stat-value" id="total-bank">—</div><div class="stat-label">Общая казна</div></div>
+                <div class="stat-card"><div class="stat-icon" data-icon="bolt" data-icon-size="22"></div><div class="stat-value" id="total-energy">—</div><div class="stat-label">Энергия лидеров</div></div>
+                <div class="stat-card"><div class="stat-icon" data-icon="users" data-icon-size="22"></div><div class="stat-value" id="total-players">—</div><div class="stat-label">Игроков</div></div>
+            </section>
+
+            <div class="home-bottom">
+                <div class="home-bottom-main">
+                    <section class="panel" id="panel-online-chart">
+                        <div class="panel-header">
+                            <h2 data-icon="chart">Онлайн за последние 24 часа</h2>
+                            <div class="chart-stats">
+                                <span class="chart-stat">Сейчас: <b id="online-now">0</b></span>
+                                <span class="chart-stat">Средний: <b id="online-avg">0</b></span>
+                                <span class="chart-stat">Пик: <b id="online-peak">0</b></span>
+                            </div>
+                        </div>
+                        <div class="sparkline-wrap"><canvas id="sparkline-canvas"></canvas></div>
+                    </section>
+                </div>
+                <aside class="home-bottom-side">
+                    <section class="panel" id="panel-event-log">
+                        <div class="panel-header"><h2 data-icon="sparkles">Свежие события</h2></div>
+                        <div class="event-log-list" id="event-log-list"><div class="event-log-empty">Загрузка…</div></div>
+                    </section>
+                </aside>
+            </div>
+        </section>
+
+        <section class="tab-content" id="tab-about">
+            <div class="about-container">
+                <nav class="about-breadcrumb" aria-label="Навигация назад">
+                    <button class="about-back-link" data-home-tab="home" data-icon="arrowleft" data-icon-size="16" type="button">На главную</button>
+                </nav>
+                <header class="about-header">
+                    <h1 class="about-title">О сервере</h1>
+                    <p class="about-tagline">Здесь ты не просто игрок. Здесь ты правитель.</p>
+                </header>
+                <section class="about-section about-lead-block">
+                    <p class="about-lead">
+                        Это сервер, где всё держится на игроках. Никаких квестов от НПС и сюжетных миссий.
+                        Страны создаются, крепнут, воюют и рушатся. И всё это решают люди.
+                    </p>
+                    <p>
+                        Каждый начинает одинаково: пустой инвентарь, немного энергии, первый чанк земли.
+                        Дальше как пойдёт. Хочешь мирно строить фермы и торговать? Пожалуйста.
+                        Хочешь захватывать соседей и брать дань? Тоже вариант. Главное не забывай о других,
+                        кто думает так же.
+                    </p>
+                </section>
+                <div class="about-divider" aria-hidden="true">❦</div>
+                <section class="about-features">
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="landmark" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Страны и территория</h3>
+                        <p class="about-feature-desc">
+                            Захватывай чанки за энергию, ставь столицу, расширяй границы.
+                            От одного куска земли до сотен. Каждый чанк это ресурсы, налоги и повод для войны.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="money" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Экономика</h3>
+                        <p class="about-feature-desc">
+                            У каждой страны своя казна, налоги, доход с ферм и торговли.
+                            Деньги не появляются из воздуха. Хочешь богатеть, работай.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="war" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Войны</h3>
+                        <p class="about-feature-desc">
+                            Объяви войну, забери чужие земли. Захвати столицу врага, и он капитулирует,
+                            отдав 20% казны. Потеря 40% территории означает авто-победу.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="handshake" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Дипломатия</h3>
+                        <p class="about-feature-desc">
+                            Четыре типа пактов: торговый, военный, оборонительный, о ненападении.
+                            Плюс международный суд с реальными санкциями.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="sprout" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Технологии</h3>
+                        <p class="about-feature-desc">
+                            Восемь веток науки, от земледелия до атомной энергии.
+                            Каждая открывает бонусы, которые меняют расклад сил.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="gift" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Ивенты</h3>
+                        <p class="about-feature-desc">
+                            Судный день, Обсидиановый Трон, Разлом. Глобальные события с наградами и титулами.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="casino" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Казино</h3>
+                        <p class="about-feature-desc">
+                            Слоты, покер, Crash, Мины, Лестница. RTP от 93% до 97%.
+                            Джекпот копится со всех ставок.
+                        </p>
+                    </article>
+                    <article class="about-feature">
+                        <div class="about-feature-icon" data-icon="skull" data-icon-size="28"></div>
+                        <h3 class="about-feature-title">Награды за головы</h3>
+                        <p class="about-feature-desc">
+                            Назначь цену за игрока. Следи, как другие охотятся.
+                            Или сам зарабатывай на чужих головах.
+                        </p>
+                    </article>
+                </section>
+                <section class="about-cta">
+                    <h2>Готов начать?</h2>
+                    <p class="about-cta-ip-line">
+                        Заходи по IP <code class="about-ip-code" data-copy="sovereignty.millida.host">sovereignty.millida.host</code> — просто кликни, чтобы скопировать.
+                    </p>
+                    <div class="about-cta-buttons">
+                        <button class="home-nav-btn-sm" data-home-tab="guide">Читать гайд</button>
+                        <button class="home-nav-btn-sm" data-home-tab="map">Посмотреть карту</button>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="tab-content" id="tab-countries">
+            <section class="panel">
+                <div class="panel-header" id="top-countries-header">
+                    <h2 data-icon="trophy">Топ стран</h2>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" data-sort="claims">По территории</button>
+                    <button class="tab" data-sort="bank">По казне</button>
+                    <button class="tab" data-sort="energy">По энергии</button>
+                    <button class="tab" data-sort="allies">По союзам</button>
+                    <button class="tab" data-sort="activity">По активности</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="countries-table">
+                        <colgroup>
+                            <col class="col-rank">
+                            <col class="col-country">
+                            <col class="col-owner">
+                            <col class="col-claims">
+                            <col class="col-bank">
+                            <col class="col-energy">
+                            <col class="col-activity">
+                            <col class="col-pacts">
+                        </colgroup>
+                        <thead><tr><th>#</th><th>Страна</th><th>Лидер</th><th>Чанков</th><th>Казна</th><th>Энергия</th><th>Активность</th><th>Пакты</th></tr></thead>
+                        <tbody id="countries-body"><tr><td colspan="8" class="loading">Загрузка данных…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="country-details" style="display:none;">
+                <h2 id="detail-title">Детали страны</h2>
+                <div class="detail-grid" id="detail-content"></div>
+            </section>
+        </section>
+
+        <section class="tab-content" id="tab-map">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 data-icon="map">Карта территорий</h2>
+                </div>
+                <div class="map-controls" style="margin-bottom:12px">
+                    <button class="map-btn" id="map-reset">Сбросить</button>
+                    <button class="map-btn" id="map-clear-highlight">Снять выделение</button>
+                    <button class="map-btn btn-capital" id="map-capital" data-icon="landmark">К столице</button>
+                    <button class="map-btn" id="map-fullscreen">Полный экран</button>
+                </div>
+                <div class="map-viewport" id="map-viewport">
+                    <canvas id="map-canvas"></canvas>
+                    <svg class="map-grid-svg" id="map-grid-svg" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="chunkGridPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+                                <path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(200,168,112,0.22)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect id="map-grid-rect" width="100%" height="100%" fill="url(#chunkGridPattern)"/>
+                    </svg>
+                    <div class="map-daynight" id="map-daynight"></div>
+                    <div class="map-night-layer" id="map-night-layer"></div>
+                    <div class="map-battle-layer" id="map-battle-layer"></div>
+                    <div class="map-overlay" id="map-overlay"></div>
+                    <div class="map-online-counter" id="map-online-counter"></div>
+                    <div class="map-placeholder" id="map-placeholder">
+                        <div class="map-placeholder-icon" data-icon="map" data-icon-size="48"></div>
+                        <p>Карта ещё не сгенерирована.<br>Подождите первого обновления от сервера.</p>
+                    </div>
+                    <div class="map-layers-panel" id="map-layers-panel">
+                        <div class="map-layers-header">
+                            <div class="map-layers-title">Слои</div>
+                            <button class="map-layers-close" id="map-layers-close" title="Скрыть" aria-label="Скрыть" data-icon="close" data-icon-size="14"></button>
+                        </div>
+                        <label class="layer-toggle"><input type="checkbox" id="layer-players" checked><span>Игроки</span></label>
+                        <label class="layer-toggle"><input type="checkbox" id="layer-grid"><span>Сетка</span></label>
+                        <label class="layer-toggle"><input type="checkbox" id="layer-daynight" checked><span>День/Ночь</span></label>
+                        <div class="map-layers-timeline" id="daynight-status">—</div>
+                    </div>
+                    <button class="map-layers-restore" id="map-layers-restore" title="Показать слои" aria-label="Показать слои" data-icon="palette"></button>
+                    <div class="map-fullscreen-hint" id="map-fullscreen-hint">Esc — выйти</div>
+                </div>
+                <div class="map-legend" id="map-legend"></div>
+            </section>
+        </section>
+
+        <section class="tab-content" id="tab-players">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 data-icon="users">Игроки</h2>
+                </div>
+                <div class="players-controls" style="margin-bottom:12px">
+                    <input type="text" id="player-search" placeholder="Поиск..." class="cmd-search">
+                    <label class="player-filter"><input type="checkbox" id="player-online-only"> Только онлайн</label>
+                </div>
+                <div class="players-grid" id="players-grid"></div>
+                <div class="empty-hint" id="players-empty" style="display:none;">
+                    <span data-icon="users" data-icon-size="32" class="empty-hint-icon"></span>
+                    <span>Данные об игроках пока не передаются панелью.</span>
+                </div>
+            </section>
+        </section>
+
+        <section class="tab-content" id="tab-chronicles">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 data-icon="scroll">Хроники мира</h2>
+                </div>
+                <div class="chr-filters" id="chr-filters">
+                    <button class="chr-filter active" data-filter="all" type="button">Все</button>
+                    <button class="chr-filter" data-filter="war" type="button" data-icon="war">Войны</button>
+                    <button class="chr-filter" data-filter="country" type="button" data-icon="landmark">Страны</button>
+                    <button class="chr-filter" data-filter="diplomacy" type="button" data-icon="handshake">Дипломатия</button>
+                    <button class="chr-filter" data-filter="event" type="button" data-icon="gift">Ивенты</button>
+                </div>
+                <div class="chr-feed" id="chr-feed">
+                    <div class="chr-empty">
+                        <span data-icon="scroll" data-icon-size="32" class="empty-hint-icon"></span>
+                        <span>Загрузка летописи…</span>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="tab-content" id="tab-guide">
+            <div class="guide-layout">
+                <aside class="guide-nav" id="guide-nav"><div class="guide-nav-title">Содержание</div></aside>
+                <div id="guide-content"></div>
+            </div>
+        </section>
+
+        <section class="tab-content" id="tab-commands">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 data-icon="keyboard">Команды</h2>
+                </div>
+                <input type="text" id="cmd-search" placeholder="Поиск..." class="cmd-search" style="margin-bottom:14px">
+                <div class="commands-list" id="commands-list"></div>
+            </section>
+        </section>
+
+        <section class="tab-content" id="tab-activity">
+            <section class="panel" id="panel-jackpot" style="display:none;">
+                <h2 data-icon="trophy">Джекпот казино</h2>
+                <div class="jackpot-display">
+                    <div class="jackpot-value" id="jackpot-value">—</div>
+                    <div class="jackpot-hint">1% с каждой ставки · 0.1% шанс сорвать</div>
+                </div>
+            </section>
+            <section class="panel" id="panel-events" style="display:none;">
+                <h2 data-icon="sparkles">Активные события</h2>
+                <div class="events-list" id="events-list"></div>
+            </section>
+            <section class="panel" id="panel-wars" style="display:none;">
+                <h2 data-icon="war">Активные войны</h2>
+                <div class="wars-list" id="wars-list"></div>
+            </section>
+            <section class="panel" id="panel-poker" style="display:none;">
+                <h2 data-icon="trophy">Топ покера за неделю</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>Игрок</th><th>Профит</th><th>Раздач</th></tr></thead>
+                        <tbody id="poker-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel" id="panel-bounties" style="display:none;">
+                <h2 data-icon="skull">Награды за головы</h2>
+                <div class="bounties-list" id="bounties-list"></div>
+            </section>
+            <section class="panel" id="panel-bonus-empty">
+                <h2 data-icon="flame">Активность</h2>
+                <p class="empty-hint">
+                    <span data-icon="flame" data-icon-size="32" class="empty-hint-icon"></span>
+                    <span>Секции появятся автоматически, когда плагины начнут экспортировать данные.</span>
+                </p>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Данные обновляются каждые 5 минут. Карта — раз в час.</p>
+            <p class="small">Powered by <strong>Sovereignty</strong> plugin</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal" id="player-modal">
+        <div class="modal-overlay" data-modal-close></div>
+        <div class="modal-content player-modal-content">
+            <button class="modal-close" data-modal-close aria-label="Закрыть" data-icon="close" data-icon-size="16"></button>
+            <div class="player-modal-grid">
+                <div class="player-viewer-col">
+                    <div class="player-viewer-wrap" id="player-viewer-wrap">
+                        <div class="player-viewer-loading" id="skin-loading">
+                            <div class="spinner"></div>
+                            <div>Загрузка скина...</div>
+                        </div>
+                    </div>
+                    <div class="player-viewer-hint">Зажми и потяни — повернуть</div>
+                    <div class="player-viewer-controls">
+                        <button class="player-modal-btn" id="skin-toggle-rotate">Пауза</button>
+                        <button class="player-modal-btn" id="skin-reset-view">Сброс</button>
+                        <button class="player-modal-btn" id="skin-toggle-name">Ник</button>
+                    </div>
+                </div>
+                <div class="player-modal-info">
+                    <div class="player-modal-header">
+                        <h2 id="player-modal-name">—</h2>
+                        <div class="player-modal-status" id="player-modal-status"></div>
+                    </div>
+                    <div id="player-modal-panels"></div>
+                    <div class="player-modal-actions" id="player-modal-actions"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="panel-icons.js?v=2.3" defer></script>
+    <script src="map-layers.js?v=1.2" defer></script>
+    <script src="skin3d.js?v=4.7" defer></script>
+    <script src="legend.js?v=1.1" defer></script>
+    <script src="app.js?v=5.9" defer></script>
+    <script src="skinview3d-override.js?v=1.0" defer></script>
+    <script src="home.js?v=1.2" defer></script>
+    <script src="panel-perf.js?v=1.2" defer></script>
+    <script src="perf-bundle.js?v=1.1" defer></script>
+    <script src="panel-fixes.js?v=1.0" defer></script>
+    <script src="sparkline.js?v=1.1" defer></script>
+    <script src="panel-loading.js?v=2.0" defer></script>
+    <script src="map-enhance.js?v=1.1" defer></script>
+    <script src="mobile.js?v=1.5" defer></script>
+    <script src="theme-switcher.js?v=2.0" defer></script>
+    <script src="country-passport.js?v=3.5" defer></script>
+    <script src="guide-enhance.js?v=1.3" defer></script>
+    <script src="country-compare.js?v=1.2" defer></script>
+    <script src="deep-links.js?v=1.0" defer></script>
+    <script src="panel-settings.js?v=1.1" defer></script>
+    <script src="panel-export.js?v=1.0" defer></script>
+    <script src="panel-animations.js?v=2.0" defer></script>
+</body>
+</html>

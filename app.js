@@ -18,7 +18,7 @@ var STEVE_UUID = '8667ba71-b85a-4004-af54-457a9734eed7';
 var REFRESH_INTERVAL_MS = 300000, LOCAL_SKIN_TIMEOUT_MS = 3000;
 var BLOCKS_PER_CHUNK = 16;
 var DEFAULT_PIXELS_PER_BLOCK = 1;
-var MARKER_BASE_PX = 32, MARKER_MIN_PX = 18, MARKER_MAX_PX = 72, MARKER_GROWTH_POWER = 0.5;
+var MARKER_BASE_PX = 32, MARKER_MIN_PX = 24, MARKER_MAX_PX = 48, MARKER_GROWTH_POWER = 0.5;
 var PALETTE_FALLBACK = ['#6366f1','#ef4444','#10b981','#f59e0b','#8b5cf6','#06b6d4'];
 
 var PVP_TTL_MS = 24 * 3600 * 1000;
@@ -794,6 +794,32 @@ function worldToImagePx(x, z, meta) {
     };
 }
 
+/* ============ ЦВЕТА МАРКЕРОВ ============ */
+/* country_color приходит с сервера «в чистом виде»; на пергаментной карте
+   кислотные цвета выбиваются, поэтому ободок осветляем, подложку затемняем. */
+function clampByte(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function rgbToHex(rgb) {
+    return '#' + rgb.map(function (v) {
+        var s = clampByte(v).toString(16);
+        return s.length === 1 ? '0' + s : s;
+    }).join('');
+}
+function mixColor(a, b, t) {
+    var A = hexToRgb(a), B = hexToRgb(b);
+    if (!A || !B) return a;
+    var k = Math.max(0, Math.min(1, t));
+    return rgbToHex([A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k]);
+}
+function markerColor(hex, t, to) {
+    return mixColor(hexToRgb(hex) ? hex : '#A88A48', to, t);
+}
+
 function renderPlayerMarkers() {
     var overlay = document.getElementById('map-overlay'); if (!overlay) return;
     if (!showPlayerMarkers || !mapReady || !currentData) { overlay.innerHTML = ''; return; }
@@ -809,12 +835,23 @@ function renderPlayerMarkers() {
         var name = p.name || '?';
         var headUrl = getHeadUrl(name, 32);
         var fallback = SKIN_API + '/avatar/Steve?size=32';
-        var borderColor = p.country_color || '#ffffff';
+        var cc = p.country_color || '#A88A48';
+        var borderColor = markerColor(cc, 0.55, '#F4EBD3');
+        var coatColor = markerColor(cc, 0.68, '#241708');
         var staleClass = pos.stale ? ' stale' : '';
-        markers.push('<div class="map-marker ' + (p.online ? 'online' : '') + staleClass + '" style="left:' + pt.px + 'px;top:' + pt.pz + 'px;" onclick="openPlayer(\'' + escapeAttr(name) + '\');event.stopPropagation();" title="' + escapeAttr(name) + (pos.stale ? ' (последняя позиция)' : '') + '">' +
+        markers.push('<div class="map-marker ' + (p.online ? 'online' : '') + staleClass + '"' +
+            ' style="left:' + pt.px + 'px;top:' + pt.pz + 'px;--marker-color:' + borderColor + ';--marker-coat:' + coatColor + ';"' +
+            ' data-name="' + escapeAttr(name) + '"' +
+            ' role="button" tabindex="0" aria-label="' + escapeAttr(name) + '"' +
+            ' onclick="openPlayer(\'' + escapeAttr(name) + '\');event.stopPropagation();"' +
+            ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openPlayer(\'' + escapeAttr(name) + '\');}"' +
+            ' title="' + escapeAttr(name) + (pos.stale ? ' (последняя позиция)' : '') + '">' +
             '<div class="map-marker-content">' +
-            '<img class="map-marker-head" style="border-color:' + borderColor + ';" src="' + headUrl + '" data-pname="' + escapeAttr(name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\'">' +
-            '<div class="map-marker-label">' + escapeHtml(name) + '</div></div></div>');
+            '<span class="map-marker-ring" aria-hidden="true"></span>' +
+            '<img class="map-marker-head" src="' + headUrl + '" data-pname="' + escapeAttr(name) + '" alt=""' +
+            ' onerror="this.onerror=null;this.src=\'' + fallback + '\'">' +
+            '<span class="map-marker-label">' + escapeHtml(name) + '</span>' +
+            '</div></div>');
     });
     overlay.innerHTML = markers.join('');
     updateMarkerScale();
