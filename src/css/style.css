@@ -1842,6 +1842,41 @@ button.player-modal-btn {
     font-size: 13px !important;
     font-family: 'EB Garamond', Georgia, serif !important;
     cursor: pointer !important;
+    transition: background .15s, border-color .15s !important;
+}
+
+.legend-item:hover {
+    background: rgba(201, 168, 96, 0.24) !important;
+    border-color: var(--brass-light) !important;
+}
+
+/* Выбранная страна на карте. Класс .highlight ставит highlightCountry(),
+   до этого он был «пустым» — чип визуально не реагировал. */
+.legend-item.highlight {
+    background: rgba(201, 168, 96, 0.30) !important;
+    border-color: var(--wax) !important;
+    box-shadow: 0 0 0 1px var(--wax) inset !important;
+    font-weight: 600 !important;
+}
+
+/* Цветной квадрат страны: без размеров он схлопывался в 0×0
+   (flex-элемент без width/height и без контента). */
+.legend-color {
+    flex: 0 0 auto !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 2px !important;
+    border: 1px solid rgba(42, 26, 15, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Чипы — div с role="button", поэтому дефолтного кольца фокуса нет.
+   Без этого фокуса клавиатурой не видно вообще. */
+.legend-item:focus-visible,
+.map-symbol-legend-header:focus-visible,
+.map-symbol-legend-toggle:focus-visible {
+    outline: 2px solid var(--wax) !important;
+    outline-offset: 2px !important;
 }
 
 /* Кнопка CSV и PNG */

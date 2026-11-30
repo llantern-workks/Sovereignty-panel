@@ -67,7 +67,7 @@
 
     <!-- CSS и JS собраны в bundle.css / bundle.js скриптом build.ps1.
          После правок исходников: build.cmd (он же обновит ?v= и версию SW). -->
-    <link rel="stylesheet" href="dist/bundle.css?v=816f8893">
+    <link rel="stylesheet" href="dist/bundle.css?v=7b0686e2">
 </head>
 <body>
     <header>
@@ -369,6 +369,25 @@
                     <button class="map-layers-restore" id="map-layers-restore" title="Показать слои" aria-label="Показать слои" data-icon="palette"></button>
                     <div class="map-fullscreen-hint" id="map-fullscreen-hint">Esc — выйти</div>
                 </div>
+                <div class="map-symbol-legend" id="map-symbol-legend">
+                    <div class="map-symbol-legend-header" id="map-symbol-legend-header">
+                        <span class="map-symbol-legend-title" data-icon="map">Легенда карты <span class="map-symbol-legend-hint">— нажмите, чтобы свернуть</span></span>
+                        <button class="map-symbol-legend-toggle" id="map-symbol-legend-toggle" type="button" aria-label="Свернуть легенду" aria-expanded="true"><svg class="msl-caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                    </div>
+                    <div class="map-symbol-legend-body" id="map-symbol-legend-body">
+                        <div class="map-symbol-legend-grid">
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-territory"></span></span><span class="msl-text"><span class="msl-label">Территория страны</span><span class="msl-desc">Цветная область — владения; обводка — границы чанков</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-capital" data-icon="landmark" data-icon-size="24"></span></span><span class="msl-text"><span class="msl-label">Столица</span><span class="msl-desc">Отмечена плагином на карте; «К столице» центрирует вид</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-player"></span></span><span class="msl-text"><span class="msl-label">Игрок онлайн</span><span class="msl-desc">Медальон с головой, зелёная пульсация — в сети</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-player msl-player-offline"></span></span><span class="msl-text"><span class="msl-label">Игрок офлайн</span><span class="msl-desc">Погашенный медальон — последняя известная позиция</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-battle"></span></span><span class="msl-text"><span class="msl-label">Бой / PvP</span><span class="msl-desc">Красная вспышка — недавнее событие (до 24 ч)</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-light"></span></span><span class="msl-text"><span class="msl-label">Ночной свет</span><span class="msl-desc">Тёплые пятна — источники освещения ночью</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-compass" data-icon="compass" data-icon-size="24"></span></span><span class="msl-text"><span class="msl-label">Компас</span><span class="msl-desc">Показывает сторону света в левом верхнем углу</span></span></div>
+                            <div class="msl-item"><span class="msl-icon"><span class="msl-fog"></span></span><span class="msl-text"><span class="msl-label">Туман / сумерки</span><span class="msl-desc">Затемнение на рассвете, закате и ночью</span></span></div>
+                            <div class="msl-item msl-wide"><span class="msl-icon"><span class="msl-pact-stack"><span class="msl-line msl-line-ally"></span><span class="msl-line msl-line-mil"></span><span class="msl-line msl-line-trade"></span><span class="msl-line msl-line-def"></span><span class="msl-line msl-line-nonag"></span></span></span><span class="msl-text"><span class="msl-label">Пакты и дипломатические линии</span><span class="msl-desc">Сверху вниз: союз · военный пакт · торговля · оборона · ненападение</span></span></div>
+                        </div>
+                    </div>
+                </div>
                 <div class="map-legend" id="map-legend"></div>
             </section>
         </section>
@@ -511,6 +530,6 @@
          home, panel-perf, perf-bundle, panel-fixes, sparkline, panel-loading,
          map-enhance, mobile, theme-switcher, country-passport, guide-enhance,
          country-compare, deep-links, panel-settings, panel-export, panel-animations -->
-    <script src="dist/bundle.js?v=fc26ca52" defer></script>
+    <script src="dist/bundle.js?v=1f569ca0" defer></script>
 </body>
 </html>

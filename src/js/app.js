@@ -1104,8 +1104,13 @@ function renderLegend() {
     if (countries.length === 0) { legend.innerHTML = ''; return; }
     legend.innerHTML = countries.map(function (c) {
         var capMark = c.capital ? ' 🏛️' : '';
-        return '<div class="legend-item" data-country="' + escapeAttr(c.name) + '" onclick="highlightCountry(\'' + escapeAttr(c.name) + '\')">' +
-            '<div class="legend-color" style="background:' + getCountryColor(c) + '"></div>' +
+        return '<div class="legend-item" data-country="' + escapeAttr(c.name) + '"' +
+            ' role="button" tabindex="0"' +
+            ' aria-pressed="false"' +
+            ' aria-label="Показать страну ' + escapeAttr(c.name) + ' на карте"' +
+            ' onclick="highlightCountry(\'' + escapeAttr(c.name) + '\')"' +
+            ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();highlightCountry(\'' + escapeAttr(c.name) + '\');}">' +
+            '<span class="legend-color" style="background:' + getCountryColor(c) + '"></span>' +
             '<span>' + escapeHtml(c.name) + capMark + '</span></div>';
     }).join('');
 }
@@ -1113,7 +1118,9 @@ function renderLegend() {
 function highlightCountry(name) {
     highlightedCountry = highlightedCountry === name ? null : name;
     document.querySelectorAll('.legend-item').forEach(function (el) {
-        el.classList.toggle('highlight', el.dataset.country === highlightedCountry);
+        var on = el.dataset.country === highlightedCountry;
+        el.classList.toggle('highlight', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if (highlightedCountry) showDetails(highlightedCountry);
 }
@@ -1623,7 +1630,9 @@ function initMapSymbolLegend() {
     function applyOpen(isOpen) {
         body.style.display = isOpen ? '' : 'none';
         panel.classList.toggle('collapsed', !isOpen);
-        if (toggle) toggle.textContent = isOpen ? '▾' : '▸';
+        // Каретка — SVG, поворачиваем через класс: textContent ▾/▸
+        // перехватывал EMOJI_MAP из perf-bundle и подменял иконкой.
+        if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     }
 
     function toggleOpen() {

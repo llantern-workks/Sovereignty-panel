@@ -36,7 +36,9 @@
         function applyOpen(isOpen) {
             body.style.display = isOpen ? '' : 'none';
             panel.classList.toggle('collapsed', !isOpen);
-            if (toggle) toggle.textContent = isOpen ? '▾' : '▸';
+            // Каретка — SVG в разметке, поворот через класс .collapsed.
+            // Текст ▾/▸ подменялся на SVG-иконку через EMOJI_MAP (perf-bundle).
+            if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
 
         function setOpen(isOpen) {
