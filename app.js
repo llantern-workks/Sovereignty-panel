@@ -1,6 +1,6 @@
-/* Sovereignty panel v5.9 — guide loader fix + light visibility mask */
+/* Sovereignty panel v6.0 — panel icons in badges/buttons + rotation button fix */
 window.addEventListener('error', function (e) { console.error('[ERR] ' + e.message + ' @' + e.filename + ':' + e.lineno); });
-var APP_VERSION = 'v5.9';
+var APP_VERSION = 'v6.0';
 
 var GITHUB_OWNER = 'fjhjfvhfjhk';
 var GITHUB_REPO  = 'Sovereignty-panel';
@@ -198,8 +198,17 @@ function initModalControls() {
 
 function updateRotateButton(btn) {
     if (!btn) return;
-    if (rotatePaused) { btn.textContent = '▶ Вращение'; btn.classList.add('active'); }
-    else { btn.textContent = '⏸ Пауза'; btn.classList.remove('active'); }
+    var label = rotatePaused ? 'Вращение' : 'Пауза';
+    var iconName = rotatePaused ? 'play' : 'pause';
+    /* Пересобираем содержимое: textContent затёр бы SVG-иконку */
+    btn.textContent = '';
+    if (window.PanelIcons && typeof window.PanelIcons.element === 'function') {
+        var svg = window.PanelIcons.element(iconName, 14);
+        if (svg) btn.appendChild(svg);
+    }
+    btn.appendChild(document.createTextNode(label));
+    if (rotatePaused) btn.classList.add('active');
+    else btn.classList.remove('active');
 }
 
 function openPlayerModal() {
@@ -326,15 +335,22 @@ function safeRender() {
     }
 }
 
+function setBadgeText(el, text) {
+    if (!el) return;
+    var label = el.querySelector('.badge-text');
+    if (label) label.textContent = text;
+    else el.textContent = text;
+}
+
 function renderMeta() {
     var sn = document.getElementById('server-name'); if (sn) sn.textContent = currentData.server_name || 'Сервер';
     var ob = document.getElementById('online-badge');
-    if (ob) ob.textContent = 'Онлайн: ' + (currentData.online_players || 0) + ' / ' + (currentData.max_players || 0);
+    if (ob) setBadgeText(ob, 'Онлайн: ' + (currentData.online_players || 0) + ' / ' + (currentData.max_players || 0));
     var upd = currentData.updated_at;
     if (upd) {
         var m = Math.floor((Date.now() - upd) / 60000);
         var ago = m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : Math.floor(m / 60) + ' ч назад';
-        var ub = document.getElementById('updated-badge'); if (ub) ub.textContent = 'Обновлено: ' + ago;
+        var ub = document.getElementById('updated-badge'); setBadgeText(ub, 'Обновлено: ' + ago);
     }
     var countries = currentData.countries || [], players = currentData.players || [];
     setText('countries-count', countries.length);

@@ -1,0 +1,1807 @@
+/* ============================================================
+   SOVEREIGNTY PANEL · STYLE.CSS v6.4
+   ============================================================
+   v6.4 (30.11.2026):
+     - .player-viewer-wrap canvas.skinview3d-canvas: канвас на всю
+       обёртку + touch-action: none, чтобы свайп вращал скин,
+       а не скроллил модалку на телефоне.
+
+   v6.3 (14.10.2026):
+     - УБРАН @import Google Fonts из этого файла — теперь шрифты
+       подключаются через <link> в index.html. Это устраняет
+       главную причину "обрыва" стилей: если @import не резолвится
+       (сеть, кэш, CSP), некоторые браузеры прерывают парсинг
+       всего файла ниже — так пропадали .tab, .map-btn, .map-viewport.
+     - ДОБАВЛЕН ЗАЩИТНЫЙ БЛОК В КОНЦЕ — дубликат критичных правил
+       для .tab, .map-btn, .map-viewport, .tabs, .map-controls
+       с !important. Если что-то выше снова сломает парсинг,
+       защитный блок всё равно применится (он парсится первым
+       после восстановления? нет — но если ПОСЛЕ него ничего нет,
+       он точно применится).
+
+   v6.2: сужены generic селекторы до .table-wrap.
+   v6.1: антикварная база.
+
+   Палитра: пергамент, чернила, латунь, сургуч, олива.
+   ============================================================ */
+
+:root {
+    --parch-1: #F4EBD3;
+    --parch-2: #EADFC2;
+    --parch-3: #DCCBA8;
+    --parch-4: #C9B58A;
+    --parch-5: #B09B6E;
+
+    --ink: #2A1A0F;
+    --ink-soft: #4A3520;
+    --ink-faded: #6B5138;
+    --ink-pale: #8A7558;
+
+    --wax: #8B2020;
+    --wax-light: #A83030;
+    --brass: #A88A48;
+    --brass-light: #C9A860;
+    --brass-dark: #6E5828;
+    --olive: #52682A;
+    --amber: #B87320;
+
+    --bg: var(--parch-2);
+    --bg-card: var(--parch-1);
+    --bg-hover: var(--parch-3);
+    --bg-code: #EFE4C6;
+    --text: var(--ink);
+    --text-dim: var(--ink-faded);
+    --accent: var(--wax);
+    --accent-light: var(--wax-light);
+    --border: var(--parch-4);
+    --success: var(--olive);
+    --warning: var(--amber);
+    --danger: var(--wax);
+    --gold: var(--brass-light);
+    --online: var(--olive);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    background-color: var(--parch-2);
+    background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(120, 90, 50, .10), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(120, 90, 50, .08), transparent 55%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0.09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+    background-attachment: fixed;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(74, 53, 32, 0.16) 100%);
+    mix-blend-mode: multiply;
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+/* ------------------------------------------------------------
+   ТИПОГРАФИКА
+   ------------------------------------------------------------ */
+h1, h2, h3, h4, h5, h6,
+.panel h2, .stat-label, .chart-stat,
+.guide-nav-title,
+.map-layers-title, .player-panel-title,
+.jackpot-hint, .guide-section h2, .guide-section h3 {
+    font-family: 'IM Fell English', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: .03em;
+}
+
+/* ------------------------------------------------------------
+   HEADER
+   ------------------------------------------------------------ */
+header {
+    background:
+        linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.10) 100%),
+        linear-gradient(180deg, #7A5A34 0%, #5E4224 100%);
+    padding: 24px 0;
+    border-bottom: 3px double var(--brass);
+    margin-bottom: 30px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 235, 190, 0.15),
+        0 2px 8px rgba(42, 26, 15, 0.30);
+}
+.header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 20px; flex-wrap: wrap; margin-bottom: 12px;
+}
+header h1 {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: .08em;
+    background: linear-gradient(180deg, #F4D990 0%, #C9A860 55%, #8A6E30 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.main-nav {
+    display: flex; gap: 4px;
+    background: rgba(42, 26, 15, 0.35);
+    border: 1px solid rgba(201, 168, 96, 0.4);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+    padding: 4px;
+    flex-wrap: wrap;
+}
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: rgba(244, 231, 211, 0.75);
+    font-family: 'IM Fell English', Georgia, serif;
+    letter-spacing: .04em;
+    padding: 8px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 400;
+    transition: all .2s;
+    white-space: nowrap;
+}
+.nav-btn:hover {
+    color: #F4D990;
+    background: rgba(201, 168, 96, 0.15);
+}
+.nav-btn.active {
+    background: linear-gradient(180deg, #C9A860 0%, #8A6E30 100%);
+    color: #2A1A0F;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.3),
+        0 2px 4px rgba(0,0,0,0.4);
+}
+.nav-btn .panel-icon { flex-shrink: 0; }
+
+.header-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, rgba(201, 168, 96, 0.35), rgba(139, 117, 88, 0.25));
+    border: 1px solid rgba(201, 168, 96, 0.55);
+    color: #F4EBD3;
+    border-radius: 2px;
+    padding: 6px 14px;
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: .05em;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.15),
+        0 1px 2px rgba(0,0,0,0.3);
+}
+.btn-badge {
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+}
+.btn-badge:hover {
+    background: linear-gradient(180deg, #C9A860 0%, #A88A48 100%);
+    color: var(--ink);
+    border-color: var(--brass-light);
+}
+
+/* ------------------------------------------------------------
+   TAB CONTENT
+   ------------------------------------------------------------ */
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn .2s; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------
+   OVERVIEW LAYOUT
+   ------------------------------------------------------------ */
+.overview-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    align-items: start;
+}
+.overview-main { min-width: 0; }
+.overview-side { min-width: 0; position: sticky; top: 140px; }
+
+@media (max-width: 1100px) {
+    .overview-layout { grid-template-columns: 1fr; }
+    .overview-side { position: static; }
+}
+
+/* ------------------------------------------------------------
+   STAT CARDS
+   ------------------------------------------------------------ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+.stat-card {
+    background: radial-gradient(ellipse at 30% 30%, var(--parch-1) 0%, var(--parch-2) 70%, var(--parch-3) 100%);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    padding: 20px 18px 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.6),
+        inset 0 -1px 2px rgba(110, 88, 40, 0.15),
+        0 3px 8px rgba(42, 26, 15, 0.15);
+    transition: transform .22s cubic-bezier(.2, 1, .3, 1),
+                border-color .22s,
+                box-shadow .3s;
+}
+.stat-card:hover {
+    border-color: var(--brass-dark);
+    transform: translateY(-3px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.6),
+        0 6px 18px rgba(42, 26, 15, 0.22);
+}
+.stat-card .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--brass-light), var(--brass) 70%, var(--brass-dark));
+    border: 1px solid var(--brass-dark);
+    color: #2A1A0F;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.35),
+        inset 0 -2px 3px rgba(0,0,0,0.25);
+}
+.stat-card .stat-icon svg {
+    stroke: #2A1A0F;
+    fill: none;
+    display: block;
+}
+.stat-card .stat-value {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 0;
+}
+.stat-card .stat-label {
+    font-size: 11px;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 0;
+}
+.stat-trend {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex; align-items: center; gap: 3px;
+    font-family: 'IM Fell English', Georgia, serif;
+}
+.stat-trend.up {
+    background: rgba(82, 104, 42, 0.18);
+    color: #3E5218;
+    border: 1px solid rgba(82, 104, 42, 0.4);
+}
+.stat-trend.down {
+    background: rgba(139, 32, 32, 0.15);
+    color: #6E1010;
+    border: 1px solid rgba(139, 32, 32, 0.35);
+}
+.stat-card.is-live::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 16px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--olive);
+    box-shadow: 0 0 0 0 rgba(82, 104, 42, 0.6);
+    animation: panelLivePulse 2s ease-out infinite;
+}
+@keyframes panelLivePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(82, 104, 42, 0.6); }
+    100% { box-shadow: 0 0 0 12px rgba(82, 104, 42, 0); }
+}
+
+/* ------------------------------------------------------------
+   PANELS
+   ------------------------------------------------------------ */
+.panel {
+    background-color: var(--parch-1);
+    background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='pp'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23pp)'/></svg>");
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+    color: var(--ink);
+    box-shadow:
+        0 0 0 3px var(--parch-1),
+        0 0 0 4px var(--brass),
+        0 4px 12px rgba(42, 26, 15, 0.14),
+        inset 0 0 40px rgba(168, 138, 72, 0.06);
+}
+.panel h2 {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--brass);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.panel h2::after {
+    content: "❦";
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    transform: translateX(-50%);
+    background: var(--parch-1);
+    color: var(--brass);
+    font-size: 14px;
+    padding: 0 8px;
+    line-height: 1;
+}
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.panel-header h2 { margin-bottom: 0; }
+
+#panel-online-chart::before,
+#panel-online-chart::after,
+#panel-event-log::before,
+#panel-event-log::after {
+    content: "❧";
+    position: absolute;
+    color: var(--brass);
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.85;
+    pointer-events: none;
+}
+#panel-online-chart::before { top: 8px; left: 10px; }
+#panel-online-chart::after  { top: 8px; right: 10px; transform: scaleX(-1); }
+#panel-event-log::before    { top: 8px; left: 10px; }
+#panel-event-log::after     { top: 8px; right: 10px; transform: scaleX(-1); }
+
+/* ------------------------------------------------------------
+   EVENT LOG
+   ------------------------------------------------------------ */
+.event-log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 720px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.event-log-list::-webkit-scrollbar { width: 6px; }
+.event-log-list::-webkit-scrollbar-track { background: transparent; }
+.event-log-list::-webkit-scrollbar-thumb { background: var(--brass); border-radius: 3px; }
+
+.event-log-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(201, 168, 96, 0.08);
+    border-left: 3px solid var(--brass);
+    border-radius: 2px;
+    border-top: 1px solid rgba(168, 138, 72, 0.2);
+    border-right: 1px solid rgba(168, 138, 72, 0.2);
+    border-bottom: 1px solid rgba(168, 138, 72, 0.2);
+    transition: background .15s;
+}
+.event-log-item:hover { background: rgba(201, 168, 96, 0.16); }
+.event-log-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    background: rgba(42, 26, 15, 0.08);
+    border: 1px solid rgba(168, 138, 72, 0.35);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 17px;
+}
+.event-log-icon .panel-icon { display: block; }
+.event-log-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.event-log-msg {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    word-break: break-word;
+}
+.event-log-msg .country-link {
+    color: var(--wax);
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+.event-log-msg .country-link:hover { color: var(--wax-light); text-decoration: underline; }
+.event-log-time {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink-pale);
+    margin-top: 3px;
+}
+.event-log-empty {
+    text-align: center;
+    color: var(--ink-faded);
+    padding: 30px 20px;
+    font-size: 13px;
+    font-style: italic;
+    font-family: 'EB Garamond', Georgia, serif;
+}
+.event-new-badge {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(168, 138, 72, 0.28);
+    color: #5E4224;
+    border: 1px solid var(--brass);
+    margin-left: 6px;
+    vertical-align: middle;
+    font-family: 'IM Fell English', Georgia, serif;
+}
+
+.event-type-war_declared,
+.event-type-war_ended,
+.event-type-capitulation,
+.event-type-capital_captured { border-left-color: var(--wax); }
+.event-type-country_created,
+.event-type-pact_signed { border-left-color: var(--olive); }
+.event-type-capital_set { border-left-color: var(--brass); }
+.event-type-jackpot_won,
+.event-type-big_win { border-left-color: #A83060; }
+.event-type-court_verdict { border-left-color: var(--amber); }
+
+/* ------------------------------------------------------------
+   SPARKLINE
+   ------------------------------------------------------------ */
+#panel-online-chart .chart-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.chart-stat {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: rgba(201, 168, 96, 0.12);
+    border: 1px solid rgba(168, 138, 72, 0.35);
+    padding: 4px 10px;
+    border-radius: 2px;
+}
+.chart-stat b { color: var(--wax); font-weight: 700; margin-left: 4px; }
+.sparkline-wrap {
+    width: 100%;
+    height: 160px;
+    background: var(--parch-1);
+    border-radius: 2px;
+    border: 1px solid var(--brass);
+    overflow: hidden;
+    box-shadow: inset 0 0 20px rgba(168, 138, 72, 0.08);
+}
+#sparkline-canvas { display: block; width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------
+   TABLES — только внутри .table-wrap
+   ------------------------------------------------------------ */
+.table-wrap {
+    overflow-x: auto;
+    border-radius: 2px;
+    border: 1px solid var(--brass-dark);
+    background: var(--parch-1);
+    box-shadow: inset 0 0 20px rgba(168, 138, 72, 0.08);
+    max-width: 100%;
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table-wrap thead {
+    background: linear-gradient(180deg, var(--parch-3), var(--parch-4));
+}
+
+.table-wrap th {
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--ink);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--brass-dark);
+    background: transparent;
+}
+
+.table-wrap tbody tr {
+    border-top: 1px solid rgba(168, 138, 72, 0.35);
+    transition: background .15s;
+}
+.table-wrap tbody tr:hover {
+    background: rgba(201, 168, 96, 0.12);
+}
+
+.table-wrap td {
+    padding: 14px 16px;
+    white-space: nowrap;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}
+
+.table-wrap td.rank {
+    color: var(--brass-dark);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-weight: 400;
+}
+.table-wrap td.name {
+    color: var(--ink);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 15px;
+}
+.table-wrap td.money { color: var(--olive); }
+.table-wrap td.energy { color: var(--amber); }
+.table-wrap td.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--ink-faded);
+    font-style: italic;
+}
+
+.table-wrap tbody tr.top-1 td.rank { color: #B8924A; text-shadow: 0 0 8px rgba(184, 146, 74, 0.5); }
+.table-wrap tbody tr.top-2 td.rank { color: #7A7A7A; }
+.table-wrap tbody tr.top-3 td.rank { color: #A86820; }
+
+#countries-table {
+    table-layout: fixed;
+}
+
+#countries-table colgroup col.col-rank     { width: 6%;  }
+#countries-table colgroup col.col-country  { width: 17%; }
+#countries-table colgroup col.col-owner    { width: 18%; }
+#countries-table colgroup col.col-claims   { width: 13%; }
+#countries-table colgroup col.col-bank     { width: 11%; }
+#countries-table colgroup col.col-energy   { width: 10%; }
+#countries-table colgroup col.col-activity { width: 13%; }
+#countries-table colgroup col.col-pacts    { width: 12%; }
+
+#countries-table th,
+#countries-table td {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#countries-table td.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.country-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid rgba(42, 26, 15, 0.4);
+}
+.delta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-family: 'IM Fell English', Georgia, serif;
+}
+.delta-badge.up   { background: rgba(82, 104, 42, 0.18); color: #3E5218; }
+.delta-badge.down { background: rgba(139, 32, 32, 0.15); color: #6E1010; }
+.delta-badge.flat { background: rgba(139, 117, 88, 0.15); color: var(--ink-faded); }
+
+.cell-owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+}
+.cell-owner-img {
+    width: 16px; height: 16px;
+    border-radius: 1px;
+    image-rendering: pixelated;
+    border: 1px solid var(--brass-dark);
+    flex-shrink: 0;
+    object-fit: cover;
+    background: var(--parch-3);
+}
+.cell-owner-name {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-weight: 500;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   COUNTRY DETAILS
+   ------------------------------------------------------------ */
+#country-details {
+    background:
+        linear-gradient(135deg, rgba(201, 168, 96, 0.15) 0%, rgba(168, 138, 72, 0.15) 100%),
+        var(--parch-1);
+    border-color: var(--brass);
+}
+#country-details .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 16px;
+}
+.detail-item {
+    background: var(--parch-1);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    padding: 16px;
+}
+.detail-item .label {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 12px;
+    color: var(--ink-faded);
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+}
+.detail-item .value {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 18px;
+    color: var(--ink);
+}
+.detail-item .value.success { color: var(--olive); }
+.detail-item .value.warning { color: var(--amber); }
+.detail-item .value.danger  { color: var(--wax); }
+.detail-item .value.accent  { color: var(--wax); }
+
+/* ------------------------------------------------------------
+   PLAYERS
+   ------------------------------------------------------------ */
+.players-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.player-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-faded);
+    cursor: pointer;
+    user-select: none;
+}
+.player-filter input { accent-color: var(--wax); cursor: pointer; }
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+.player-card {
+    background: rgba(201, 168, 96, 0.10);
+    border: 1px solid rgba(168, 138, 72, 0.4);
+    border-radius: 3px;
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+}
+.player-card:hover {
+    border-color: var(--brass-dark);
+    background: rgba(201, 168, 96, 0.18);
+    transform: translateY(-2px);
+}
+.player-card-avatar { position: relative; flex-shrink: 0; }
+.player-card-avatar img {
+    width: 52px; height: 52px;
+    border: 2px solid var(--brass);
+    border-radius: 2px;
+    image-rendering: pixelated;
+    background: var(--parch-3);
+    display: block;
+    object-fit: cover;
+}
+.player-card:hover .player-card-avatar img { border-color: var(--brass-dark); }
+.status-dot {
+    position: absolute;
+    right: -3px; bottom: -3px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--parch-1);
+}
+.status-dot.online { background: var(--olive); box-shadow: 0 0 8px var(--olive); }
+.status-dot.offline { background: var(--ink-pale); }
+.player-card-info { flex: 1; min-width: 0; }
+.player-card-name {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.player-card-country {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 12px;
+    color: var(--ink-faded);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.player-card-country .country-tag { font-weight: 500; }
+.player-card-country .no-country { color: var(--ink-pale); font-style: italic; }
+.player-card-meta {
+    font-size: 11px;
+    color: var(--ink-faded);
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.player-card-meta span {
+    background: rgba(42, 26, 15, 0.08);
+    border: 1px solid rgba(168, 138, 72, 0.25);
+    color: var(--ink-faded);
+    border-radius: 2px;
+    padding: 2px 7px;
+}
+.player-card-meta .money {
+    color: var(--olive);
+    background: rgba(82, 104, 42, 0.10);
+}
+.player-card-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    font-family: 'IM Fell English', Georgia, serif;
+}
+.player-card-badge.leader {
+    background: rgba(201, 168, 96, 0.35);
+    color: #4A3520;
+    border: 1px solid var(--brass);
+}
+.player-card-badge.co-ruler {
+    background: rgba(139, 32, 32, 0.15);
+    color: var(--wax);
+    border: 1px solid rgba(139, 32, 32, 0.35);
+}
+
+/* ------------------------------------------------------------
+   MODAL
+   ------------------------------------------------------------ */
+.modal { display: none; position: fixed; inset: 0; z-index: 1000; animation: mfi .2s; }
+.modal.show { display: block; }
+@keyframes mfi { from { opacity: 0; } to { opacity: 1; } }
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(42, 26, 15, 0.78);
+}
+.modal-content {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background-color: var(--parch-1);
+    background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='mp'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23mp)'/></svg>");
+    border: 2px solid var(--brass);
+    border-radius: 3px;
+    padding: 32px;
+    max-width: 1100px;
+    width: calc(100% - 40px);
+    max-height: 92vh;
+    overflow-y: auto;
+    color: var(--ink);
+    box-shadow:
+        0 0 0 4px var(--parch-2),
+        0 0 0 5px var(--brass-dark),
+        0 12px 48px rgba(0,0,0,0.55);
+    animation: msi .25s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes msi {
+    from { transform: translate(-50%,-40%) scale(.95); opacity: 0; }
+    to   { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+}
+.modal-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--parch-3);
+    border: 1px solid var(--brass);
+    color: var(--ink-soft);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    transition: all .15s;
+    z-index: 2;
+}
+.modal-close:hover {
+    background: var(--wax);
+    color: #F4EBD3;
+    border-color: var(--wax);
+}
+
+.player-modal-content { padding: 28px; }
+.player-modal-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+    align-items: start;
+}
+.player-viewer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+}
+.player-viewer-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 420px;
+    margin: 0 auto;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(201, 168, 96, 0.22), transparent 65%),
+        linear-gradient(180deg, var(--parch-2) 0%, var(--parch-3) 100%);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    box-shadow: inset 0 0 30px rgba(168, 138, 72, 0.15);
+}
+.player-viewer-wrap:active { cursor: grabbing; }
+
+/* skinview3d: канвас на всю обёртку, тач-жесты отдаём OrbitControls
+   (иначе на телефоне свайп скроллит модалку вместо вращения скина) */
+.player-viewer-wrap canvas.skinview3d-canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none;
+    cursor: grab;
+}
+.player-viewer-wrap canvas.skinview3d-canvas:active { cursor: grabbing; }
+.player-viewer-wrap { touch-action: none; }
+.player-viewer-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--ink-faded);
+    font-size: 13px;
+    background: rgba(244, 235, 211, 0.85);
+    pointer-events: none;
+    transition: opacity .3s;
+}
+.player-viewer-loading.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+    width: 36px; height: 36px;
+    border: 3px solid rgba(168, 138, 72, 0.25);
+    border-top-color: var(--wax);
+    border-radius: 50%;
+    animation: sp .9s linear infinite;
+}
+@keyframes sp { to { transform: rotate(360deg); } }
+.player-viewer-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-faded);
+    font-style: italic;
+    padding: 4px 0;
+}
+.player-viewer-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.player-modal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, var(--parch-1) 0%, var(--parch-3) 100%);
+    border: 1px solid var(--brass);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-family: 'IM Fell English', Georgia, serif;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+    letter-spacing: .03em;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.6),
+        0 1px 2px rgba(42, 26, 15, 0.12);
+}
+.player-modal-btn:hover {
+    background: linear-gradient(180deg, var(--parch-2) 0%, var(--brass-light) 100%);
+    border-color: var(--brass-dark);
+}
+.player-modal-btn.active {
+    background: linear-gradient(180deg, var(--brass-light), var(--brass));
+    border-color: var(--brass-dark);
+    color: #2A1A0F;
+}
+.player-modal-info { min-width: 0; }
+.player-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--brass);
+}
+.player-modal-header h2 {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    margin: 0;
+    color: var(--ink);
+    word-break: break-word;
+    padding-bottom: 8px;
+}
+.player-modal-status {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.player-modal-status.online {
+    background: rgba(82, 104, 42, 0.15);
+    color: var(--olive);
+    border: 1px solid rgba(82, 104, 42, 0.4);
+}
+.player-modal-status.offline {
+    background: rgba(139, 117, 88, 0.15);
+    color: var(--ink-faded);
+    border: 1px solid var(--brass);
+}
+
+.player-panel {
+    position: relative;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    background: rgba(201, 168, 96, 0.10);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    overflow: hidden;
+    animation: pIn .25s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes pIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.player-panel-title {
+    position: absolute;
+    top: -11px; left: 16px;
+    background: var(--parch-1);
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--wax);
+    font-family: 'IM Fell English', Georgia, serif;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    user-select: none;
+    line-height: 1;
+}
+.player-panel-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px dashed rgba(168, 138, 72, 0.35);
+    transition: background .12s;
+}
+.player-panel-row:last-child { border-bottom: none; }
+.player-panel-row:hover { background: rgba(201, 168, 96, 0.08); }
+.player-panel-row .row-label {
+    width: 160px;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--ink-faded);
+    font-style: italic;
+    font-family: 'EB Garamond', Georgia, serif;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+.player-panel-row .row-value {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    word-break: break-word;
+}
+.player-panel-row .row-value.success { color: var(--olive); }
+.player-panel-row .row-value.warning { color: var(--amber); }
+.player-panel-row .row-value.danger  { color: var(--wax); }
+.player-panel-row .row-value.accent  { color: var(--wax); }
+
+.player-copy-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-faded);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: inherit;
+    transition: all .15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+}
+.player-copy-btn:hover {
+    color: var(--wax);
+    background: rgba(201, 168, 96, 0.20);
+    border-color: var(--brass);
+}
+.player-copy-btn:active { transform: scale(.96); }
+
+.player-modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--brass);
+}
+
+/* ------------------------------------------------------------
+   GUIDE
+   ------------------------------------------------------------ */
+.guide-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+.guide-nav {
+    background: var(--parch-1);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    padding: 16px;
+    position: sticky;
+    top: 140px;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    box-shadow: inset 0 0 30px rgba(168, 138, 72, 0.08);
+}
+.guide-nav-title {
+    font-size: 11px;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--brass);
+}
+.guide-nav a {
+    display: block;
+    padding: 8px 10px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: 'EB Garamond', Georgia, serif;
+    border-radius: 2px;
+    transition: all .15s;
+}
+.guide-nav a:hover {
+    background: rgba(201, 168, 96, 0.15);
+    color: var(--ink);
+}
+.guide-nav a.active {
+    background: rgba(201, 168, 96, 0.25);
+    color: var(--wax);
+    font-weight: 500;
+}
+
+.guide-content { min-width: 0; }
+.guide-section {
+    background-color: var(--parch-1);
+    background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='gp'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23gp)'/></svg>");
+    border: 1px solid var(--brass);
+    border-radius: 3px;
+    padding: 28px;
+    margin-bottom: 20px;
+    scroll-margin-top: 140px;
+    color: var(--ink);
+    box-shadow:
+        0 0 0 3px var(--parch-1),
+        0 0 0 4px var(--brass);
+}
+.guide-section h2 {
+    font-size: 22px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--brass);
+    scroll-margin-top: 140px;
+    color: var(--ink);
+}
+.guide-section h3 {
+    font-size: 17px;
+    margin: 24px 0 12px;
+    color: var(--wax);
+    scroll-margin-top: 140px;
+}
+.guide-section h3:first-of-type { margin-top: 4px; }
+.guide-section p { margin-bottom: 12px; }
+.guide-section b { color: var(--ink); font-weight: 600; }
+.guide-section ul, .guide-section ol { padding-left: 22px; margin-bottom: 14px; }
+.guide-section li { margin-bottom: 6px; }
+.guide-section li:last-child { margin-bottom: 0; }
+.guide-section code {
+    background: var(--parch-2);
+    border: 1px solid var(--brass);
+    color: var(--wax);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: 'Courier New', 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+.guide-section code[data-copy] { cursor: pointer; transition: all .15s; user-select: none; }
+.guide-section code[data-copy]:hover {
+    background: var(--wax);
+    border-color: var(--wax);
+    color: #F4EBD3;
+}
+
+.guide-steps { padding-left: 22px; margin-bottom: 14px; }
+.guide-steps li { margin-bottom: 8px; }
+.guide-list { padding-left: 22px; margin-bottom: 14px; }
+.guide-note {
+    background: rgba(201, 168, 96, 0.15);
+    border-left: 3px solid var(--brass);
+    padding: 10px 14px;
+    border-radius: 2px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin: 12px 0;
+}
+.guide-note b { color: var(--wax); font-style: normal; }
+
+code {
+    background: var(--parch-2);
+    border: 1px solid var(--brass);
+    color: var(--wax);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-family: 'Courier New', 'JetBrains Mono', monospace;
+    font-size: 13px;
+    white-space: nowrap;
+}
+code[data-copy] { cursor: pointer; transition: all .15s; user-select: none; }
+code[data-copy]:hover {
+    background: var(--wax);
+    border-color: var(--wax);
+    color: #F4EBD3;
+}
+code[data-copy]:active { transform: scale(.97); }
+
+.cmd-grid { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 16px; }
+.cmd-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px;
+    background: rgba(201, 168, 96, 0.10);
+    border-radius: 2px;
+    border-left: 3px solid var(--brass);
+    color: var(--ink);
+    transition: background .15s;
+}
+.cmd-row:hover { background: rgba(201, 168, 96, 0.20); }
+.cmd-row code { flex-shrink: 0; min-width: 220px; }
+.cmd-row span { color: var(--ink-faded); font-size: 13px; }
+
+.faq-item {
+    background: rgba(201, 168, 96, 0.08);
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    transition: border-color .15s;
+}
+.faq-item[open] { border-color: var(--brass-dark); }
+.faq-item summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--ink);
+    font-family: 'IM Fell English', Georgia, serif;
+    list-style: none;
+    position: relative;
+    padding-left: 20px;
+    user-select: none;
+}
+.faq-item summary::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    transition: transform .2s;
+    color: var(--wax);
+}
+.faq-item[open] summary::before { transform: rotate(90deg); }
+.faq-item p { margin-top: 10px; color: var(--ink-soft); }
+.faq-item ul { margin-top: 10px; padding-left: 22px; color: var(--ink-soft); }
+.faq-item ul li { margin-bottom: 4px; }
+
+/* ------------------------------------------------------------
+   COMMANDS
+   ------------------------------------------------------------ */
+.cmd-search {
+    background: var(--parch-1);
+    border: 1px solid var(--brass);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-family: 'EB Garamond', Georgia, serif;
+    width: 320px;
+    max-width: 100%;
+    box-shadow: inset 0 1px 2px rgba(168, 138, 72, 0.15);
+}
+.cmd-search::placeholder { color: var(--ink-pale); font-style: italic; }
+.cmd-search:focus {
+    outline: none;
+    border-color: var(--brass-dark);
+    box-shadow: 0 0 0 2px rgba(201, 168, 96, 0.35);
+}
+.cmd-hint { color: var(--ink-faded); font-size: 13px; margin-bottom: 16px; }
+
+.commands-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 10px;
+}
+.command-item {
+    background: rgba(201, 168, 96, 0.08);
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    padding: 12px 14px;
+    transition: all .15s;
+    min-width: 0;
+}
+.command-item:hover {
+    border-color: var(--brass-dark);
+    background: rgba(201, 168, 96, 0.16);
+}
+.command-item .cmd-name { margin-bottom: 6px; }
+.command-item .cmd-name code { white-space: normal; word-break: break-word; color: var(--wax); }
+.command-item .cmd-desc { font-size: 12px; color: var(--ink-soft); }
+.command-item .cmd-plugin {
+    font-size: 10px;
+    color: var(--wax);
+    font-family: 'IM Fell English', Georgia, serif;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-top: 6px;
+}
+.command-item.hidden { display: none; }
+
+/* ------------------------------------------------------------
+   BONUS
+   ------------------------------------------------------------ */
+.jackpot-display { text-align: center; padding: 20px; }
+.jackpot-value {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 52px;
+    font-weight: 400;
+    background: linear-gradient(180deg, #E0B860 0%, #A87820 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+.jackpot-hint { color: var(--ink-faded); font-size: 13px; font-style: italic; }
+.events-list, .wars-list, .bounties-list { display: grid; gap: 10px; }
+.event-item, .war-item, .bounty-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(201, 168, 96, 0.08);
+    border: 1px solid var(--brass);
+    color: var(--ink);
+    border-radius: 2px;
+}
+.event-item.positive { border-left: 3px solid var(--olive); }
+.event-item.negative { border-left: 3px solid var(--wax); }
+.war-item { border-left: 3px solid var(--wax); }
+.bounty-item { border-left: 3px solid var(--brass); }
+.event-item .name, .war-item .name, .bounty-item .name {
+    font-weight: 500;
+    color: var(--ink);
+    font-family: 'IM Fell English', Georgia, serif;
+}
+.event-item .desc, .war-item .desc, .bounty-item .desc {
+    color: var(--ink-faded);
+    font-size: 13px;
+    font-style: italic;
+}
+.empty-hint {
+    color: var(--ink-faded);
+    font-style: italic;
+    font-family: 'EB Garamond', Georgia, serif;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ------------------------------------------------------------
+   TOAST
+   ------------------------------------------------------------ */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--wax);
+    color: #F4EBD3;
+    font-family: 'IM Fell English', Georgia, serif;
+    padding: 10px 20px;
+    border-radius: 3px;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: .03em;
+    border: 1px solid var(--brass);
+    box-shadow: 0 6px 20px rgba(42, 26, 15, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: all .25s;
+    z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ------------------------------------------------------------
+   FOOTER
+   ------------------------------------------------------------ */
+footer {
+    margin-top: auto;
+    padding: 30px 0;
+    border-top: 1px solid var(--brass);
+    text-align: center;
+    color: var(--ink-faded);
+    font-size: 13px;
+    font-style: italic;
+}
+footer .small { margin-top: 6px; font-size: 12px; color: var(--ink-pale); }
+footer strong { color: var(--wax); font-style: normal; }
+
+/* ------------------------------------------------------------
+   MISC
+   ------------------------------------------------------------ */
+td.loading {
+    color: var(--ink-faded);
+    font-style: italic;
+}
+.country-tag { font-weight: 500; }
+.no-country { color: var(--ink-pale); font-style: italic; }
+.panel-skeleton-block {
+    background: linear-gradient(90deg,
+        rgba(168, 138, 72, 0.06) 0%,
+        rgba(168, 138, 72, 0.22) 50%,
+        rgba(168, 138, 72, 0.06) 100%);
+}
+
+/* ------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+    .stat-card .stat-value { font-size: 26px; }
+    .stat-card { padding: 16px 14px 14px; }
+    .stat-card .stat-icon { width: 36px; height: 36px; }
+    .player-modal-grid { grid-template-columns: 1fr; }
+    .player-viewer-col { position: static; max-width: 420px; margin: 0 auto; }
+    .player-card-avatar img { width: 48px; height: 48px; }
+    .table-wrap th, .table-wrap td { padding: 12px 10px; font-size: 12.5px; }
+}
+
+@media (max-width: 768px) {
+    .panel { padding: 16px 14px; }
+    .panel h2 { font-size: 17px; }
+    .table-wrap th, .table-wrap td { padding: 10px 8px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::after { display: none; }
+    .tab-content.active { animation: none; }
+    .stat-card.is-live::before { animation: none; }
+}
+
+/* ============================================================
+   ЗАЩИТНЫЙ БЛОК — дубликат критичных правил
+   ============================================================
+   Если что-то ВЫШЕ сломает парсинг (невалидный символ,
+   обрыв UTF-8, ошибка в правиле), браузер обычно
+   останавливает чтение. Но если он всё-таки дошёл до сюда —
+   эти правила гарантируют, что табы, кнопки карты и
+   viewport карты выглядят корректно.
+
+   Все селекторы намеренно усилены !important — это
+   перебивает любые оставшиеся объявления.
+   ============================================================ */
+
+/* Сброс дефолтной браузерной кнопочной эстетики */
+button.tab,
+button.map-btn,
+button.export-btn,
+button.map-layers-close,
+button.map-layers-restore,
+button.player-modal-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Табы сортировки (По территории / По казне / ...) */
+.tabs {
+    display: flex !important;
+    gap: 0 !important;
+    margin-bottom: 20px !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end;
+}
+
+.tab {
+    background: var(--parch-3) !important;
+    border: 1px solid var(--brass) !important;
+    border-bottom: none !important;
+    border-radius: 3px 3px 0 0 !important;
+    color: var(--ink-soft) !important;
+    font-family: 'IM Fell English', Georgia, serif !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    letter-spacing: .04em !important;
+    padding: 9px 18px !important;
+    margin-right: -1px !important;
+    position: relative !important;
+    top: 1px !important;
+    cursor: pointer !important;
+    transition: background .2s, color .2s, border-color .2s !important;
+    white-space: nowrap !important;
+    text-shadow: none !important;
+    outline: none !important;
+}
+
+.tab:hover {
+    background: var(--parch-2) !important;
+    color: var(--ink) !important;
+    border-color: var(--brass-dark) !important;
+}
+
+.tab.active {
+    background: var(--parch-1) !important;
+    color: var(--ink) !important;
+    border-color: var(--brass-dark) !important;
+    border-bottom: 1px solid var(--parch-1) !important;
+    box-shadow: inset 0 2px 0 var(--brass) !important;
+    font-weight: 500 !important;
+}
+
+/* Кнопки карты (Сбросить, Снять выделение, К столице, Полный экран, PNG) */
+.map-controls {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 12px !important;
+}
+
+.map-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: linear-gradient(180deg, var(--parch-1) 0%, var(--parch-3) 100%) !important;
+    border: 1px solid var(--brass) !important;
+    color: var(--ink) !important;
+    padding: 8px 16px !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    font-family: 'IM Fell English', Georgia, serif !important;
+    font-weight: 400 !important;
+    letter-spacing: .03em !important;
+    text-shadow: none !important;
+    outline: none !important;
+    white-space: nowrap !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.6),
+        0 1px 2px rgba(42, 26, 15, 0.12) !important;
+    transition: background .2s, border-color .2s, color .2s !important;
+}
+
+.map-btn:hover {
+    background: linear-gradient(180deg, var(--parch-2) 0%, var(--brass-light) 100%) !important;
+    border-color: var(--brass-dark) !important;
+}
+
+.map-btn.btn-capital {
+    background: linear-gradient(180deg, var(--wax-light) 0%, var(--wax) 100%) !important;
+    border-color: var(--wax) !important;
+    color: #F4EBD3 !important;
+}
+.map-btn.btn-capital:hover {
+    background: linear-gradient(180deg, #B03A3A 0%, #6E1818 100%) !important;
+    color: #F4EBD3 !important;
+}
+
+/* Viewport карты — не пропадает */
+.map-viewport {
+    position: relative !important;
+    width: 100% !important;
+    height: 600px !important;
+    min-height: 400px !important;
+    background: #2E2010 !important;
+    border: 2px solid var(--brass) !important;
+    border-radius: 3px !important;
+    overflow: hidden !important;
+    cursor: grab !important;
+    user-select: none !important;
+    box-shadow:
+        0 0 0 3px var(--parch-1),
+        0 0 0 4px var(--brass-dark),
+        inset 0 0 40px rgba(0,0,0,0.5),
+        0 4px 12px rgba(42, 26, 15, 0.25) !important;
+}
+
+.map-viewport:active { cursor: grabbing !important; }
+
+.map-viewport:fullscreen,
+.map-viewport:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#map-canvas {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform-origin: 0 0 !important;
+    image-rendering: pixelated !important;
+    pointer-events: none !important;
+    max-width: none !important;
+    z-index: 1 !important;
+}
+
+.map-overlay,
+.map-battle-layer,
+.map-night-layer,
+.map-grid-svg,
+.map-daynight {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform-origin: 0 0 !important;
+    pointer-events: none !important;
+}
+.map-overlay { width: 100% !important; height: 100% !important; z-index: 9 !important; }
+.map-battle-layer { width: 100% !important; height: 100% !important; z-index: 8 !important; }
+.map-night-layer { width: 100% !important; height: 100% !important; z-index: 7 !important; }
+.map-daynight { width: 100% !important; height: 100% !important; z-index: 6 !important; }
+.map-grid-svg { z-index: 5 !important; display: none; }
+
+/* Панель слоёв карты */
+.map-layers-panel {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    background: rgba(244, 235, 211, 0.96) !important;
+    border: 1px solid var(--brass) !important;
+    color: var(--ink) !important;
+    border-radius: 3px !important;
+    padding: 12px 14px !important;
+    min-width: 200px !important;
+    z-index: 20 !important;
+    font-size: 13px !important;
+    box-shadow: 0 4px 12px rgba(42, 26, 15, 0.25) !important;
+}
+
+.map-layers-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1px solid var(--brass) !important;
+}
+
+.map-layers-title {
+    font-size: 11px !important;
+    color: var(--ink-faded) !important;
+    text-transform: uppercase !important;
+    letter-spacing: .5px !important;
+    font-family: 'IM Fell English', Georgia, serif !important;
+}
+
+.map-layers-close {
+    background: transparent !important;
+    border: none !important;
+    color: var(--ink-faded) !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    padding: 0 4px !important;
+    line-height: 1 !important;
+    font-family: inherit !important;
+}
+
+.layer-toggle {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 4px !important;
+    cursor: pointer !important;
+    color: var(--ink-soft) !important;
+    user-select: none !important;
+    font-size: 13px !important;
+}
+
+.layer-toggle input {
+    accent-color: var(--wax) !important;
+    cursor: pointer !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+}
+
+.map-layers-timeline {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid var(--brass) !important;
+    font-size: 11px !important;
+    color: var(--ink-faded) !important;
+    text-align: center !important;
+}
+
+.map-layers-restore {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    width: 40px !important;
+    height: 40px !important;
+    background: rgba(244, 235, 211, 0.96) !important;
+    border: 1px solid var(--brass) !important;
+    border-radius: 3px !important;
+    color: var(--ink) !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    display: none !important;
+    z-index: 20 !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.map-legend {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 16px !important;
+}
+
+.legend-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 12px !important;
+    background: rgba(201, 168, 96, 0.12) !important;
+    border: 1px solid var(--brass) !important;
+    color: var(--ink) !important;
+    border-radius: 2px !important;
+    font-size: 13px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    cursor: pointer !important;
+}
+
+/* Кнопка CSV и PNG */
+.export-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.03em !important;
+    font-family: 'IM Fell English', Georgia, serif !important;
+    background: var(--parch-3) !important;
+    border: 1px solid var(--brass) !important;
+    color: var(--ink) !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+.export-btn:hover {
+    background: var(--brass) !important;
+    color: #F4EBD3 !important;
+    border-color: var(--brass-dark) !important;
+}
