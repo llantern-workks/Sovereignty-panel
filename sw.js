@@ -23,7 +23,7 @@
      TILES_VERSION  — только при перегенерации карты
    ============================================================ */
 
-var STATIC_VERSION = 'v7-06dd95ae';
+var STATIC_VERSION = 'v7-735e35d9';
 var TILES_VERSION  = 't2';
 
 var CACHE_STATIC = 'sovereignty-static-' + STATIC_VERSION;

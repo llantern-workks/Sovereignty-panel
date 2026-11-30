@@ -1,6 +1,11 @@
-/* map-layers.js v1.2
+/* map-layers.js v1.3
  * ============================================================
  * Управление слоями карты + синхронизация с ночным режимом.
+ *
+ * v1.3:
+ *   - onMapReady задаёт .map-daynight пиксельные размеры карты.
+ *     Раньше слой был 100% вьюпорта и после transform сжимался
+ *     в полупрозрачный синий прямоугольник у верхнего края карты.
  *
  * v1.2:
  *   - При смене world_time вызывается window.renderNightLights(),
@@ -156,6 +161,15 @@
         if (rect) {
             rect.setAttribute('width', width);
             rect.setAttribute('height', height);
+        }
+
+        // Ночной оттенок должен совпадать с пиксельными размерами карты,
+        // а не с вьюпортом: иначе после transform он масштабируется
+        // в отдельный синий прямоугольник у верхнего края.
+        var dayNight = $('map-daynight');
+        if (dayNight) {
+            dayNight.style.width = width + 'px';
+            dayNight.style.height = height + 'px';
         }
 
         if (meta && typeof meta.world_time === 'number') {
