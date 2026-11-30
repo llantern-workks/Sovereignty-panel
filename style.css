@@ -1,6 +1,10 @@
 /* ============================================================
-   SOVEREIGNTY PANEL · STYLE.CSS v6.4
+   SOVEREIGNTY PANEL · STYLE.CSS v6.5
    ============================================================
+   v6.5 (30.11.2026):
+     - .player-panel-row .row-label: inline-flex с gap и SVG-иконкой
+       слева (иконки строк модалки игрока ставит renderPanel).
+
    v6.4 (30.11.2026):
      - .player-viewer-wrap canvas.skinview3d-canvas: канвас на всю
        обёртку + touch-action: none, чтобы свайп вращал скин,
@@ -1073,6 +1077,9 @@ header h1 {
 .player-panel-row:last-child { border-bottom: none; }
 .player-panel-row:hover { background: rgba(201, 168, 96, 0.08); }
 .player-panel-row .row-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: 160px;
     flex-shrink: 0;
     font-size: 12px;
@@ -1081,6 +1088,11 @@ header h1 {
     font-family: 'EB Garamond', Georgia, serif;
     text-transform: uppercase;
     letter-spacing: .4px;
+}
+.player-panel-row .row-label .panel-icon {
+    color: var(--brass, #A88A48);
+    opacity: 0.9;
+    vertical-align: middle;
 }
 .player-panel-row .row-value {
     flex: 1;

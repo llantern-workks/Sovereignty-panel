@@ -1,8 +1,15 @@
 /* ============================================================
-   SOVEREIGNTY PANEL · SKINVIEW3D-OVERRIDE.JS v2.0
+   SOVEREIGNTY PANEL · SKINVIEW3D-OVERRIDE.JS v2.1
    ============================================================
    Заменяет ручной CSS-рендер скина (skin3d.js) на настоящий
    3D-просмотрщик skinview3d (CDN).
+
+   v2.1 (30.11.2026):
+     - УБРАН параметр `ears: 'current-skin'`. В v3 он передаётся
+       в loadSkin(..., { ears: true }) и рисует «уши» из области
+       текстуры, которой у обычных скинов нет — на голове
+       появлялись два больших чёрных квадрата. Без параметра
+       уши не создаются вовсе (в бандле: `void 0 !== e.ears`).
 
    v2.0 (30.11.2026):
      - ПОЧИНЕН поворот скина мышью. Код был написан под API
@@ -14,7 +21,6 @@
        настройка viewer.controls, авто-поворот через
        viewer.autoRotate, анимация через viewer.animation.
      - «Сброс» возвращает камеру через viewer.resetCameraPose().
-     - ears: 'current-skin' (в v3 это правильное значение).
 
    Как работает:
      1. Lazy-загружает skinview3d с jsdelivr (fallback — unpkg).
@@ -31,8 +37,8 @@
    и работа продолжается на старом CSS-рендере.
 
    Подключение (в index.html, СТРОГО после app.js):
-     <script src="app.js?v=6.0"></script>
-     <script src="skinview3d-override.js?v=2.0"></script>
+     <script src="app.js?v=6.1"></script>
+     <script src="skinview3d-override.js?v=2.1"></script>
    ============================================================ */
 (function () {
     'use strict';
@@ -227,7 +233,9 @@
                         height: h,
                         skin: skinUrl,
                         model: 'auto-detect',
-                        ears: 'current-skin',
+                        /* v2.1: `ears` не передаём намеренно — в v3 это
+                           включает «уши» из области текстуры скина,
+                           которой у обычных скинов нет (чёрные квадраты). */
                         /* v3: встроенный OrbitControls — вращение мышью/тачем */
                         enableControls: true,
                         nameTag: name

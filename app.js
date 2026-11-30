@@ -1,6 +1,6 @@
-/* Sovereignty panel v6.0 — panel icons in badges/buttons + rotation button fix */
+/* Sovereignty panel v6.1 — row icons in player modal + badges/rotation icons */
 window.addEventListener('error', function (e) { console.error('[ERR] ' + e.message + ' @' + e.filename + ':' + e.lineno); });
-var APP_VERSION = 'v6.0';
+var APP_VERSION = 'v6.1';
 
 var GITHUB_OWNER = 'fjhjfvhfjhk';
 var GITHUB_REPO  = 'Sovereignty-panel';
@@ -1143,40 +1143,40 @@ function openPlayer(name) {
         st.className = 'player-modal-status ' + (p.online ? 'online' : 'offline');
     }
     var acc = [];
-    if (p.uuid) acc.push({ label: 'UUID', value: shortenUuid(p.uuid), copy: p.uuid });
-    if (p.first_seen) acc.push({ label: 'Первый вход', value: timeAgo(p.first_seen) });
-    if (p.last_seen) acc.push({ label: 'Был в игре', value: timeAgo(p.last_seen) });
-    if (p.playtime_seconds != null) acc.push({ label: 'Время в игре', value: formatPlaytime(p.playtime_seconds) });
+    if (p.uuid) acc.push({ label: 'UUID', value: shortenUuid(p.uuid), copy: p.uuid, icon: 'key' });
+    if (p.first_seen) acc.push({ label: 'Первый вход', value: timeAgo(p.first_seen), icon: 'clock' });
+    if (p.last_seen) acc.push({ label: 'Был в игре', value: timeAgo(p.last_seen), icon: 'time' });
+    if (p.playtime_seconds != null) acc.push({ label: 'Время в игре', value: formatPlaytime(p.playtime_seconds), icon: 'clock' });
 
     var eco = [];
-    if (p.balance != null) eco.push({ label: 'Баланс', value: formatMoney(p.balance), cls: 'success' });
-    if (p.job) eco.push({ label: 'Профессия', value: p.job + (p.job_level ? ' (ур. ' + p.job_level + ')' : '') });
+    if (p.balance != null) eco.push({ label: 'Баланс', value: formatMoney(p.balance), cls: 'success', icon: 'money' });
+    if (p.job) eco.push({ label: 'Профессия', value: p.job + (p.job_level ? ' (ур. ' + p.job_level + ')' : ''), icon: 'hammer' });
     if (p.kills != null || p.deaths != null) {
         var k = p.kills || 0, d = p.deaths || 0;
-        eco.push({ label: 'Убийств', value: k });
-        eco.push({ label: 'Смертей', value: d });
-        eco.push({ label: 'K/D', value: d > 0 ? (k / d).toFixed(2) : k });
+        eco.push({ label: 'Убийств', value: k, icon: 'sword' });
+        eco.push({ label: 'Смертей', value: d, icon: 'skull' });
+        eco.push({ label: 'K/D', value: d > 0 ? (k / d).toFixed(2) : k, icon: 'target' });
     }
 
     var cR = [];
     if (p.country) {
-        cR.push({ label: 'Название', value: p.country, cls: 'accent', copy: p.country });
-        if (p.country_role) cR.push({ label: 'Роль', value: p.country_role === 'leader' ? 'Лидер' : p.country_role === 'co_ruler' ? 'Соправитель' : p.country_role });
+        cR.push({ label: 'Название', value: p.country, cls: 'accent', copy: p.country, icon: 'flag' });
+        if (p.country_role) cR.push({ label: 'Роль', value: p.country_role === 'leader' ? 'Лидер' : p.country_role === 'co_ruler' ? 'Соправитель' : p.country_role, icon: 'crown' });
         var cd = (currentData.countries || []).filter(function (c) { return c.name === p.country; })[0];
         if (cd) {
-            if (cd.bank != null) cR.push({ label: 'Казна страны', value: formatMoney(cd.bank) });
-            if (cd.claims != null) cR.push({ label: 'Территория', value: cd.claims + ' чанков' });
-            if (cd.capital) cR.push({ label: 'Столица', value: cd.capital.chunk_x + ':' + cd.capital.chunk_z, cls: 'accent' });
-            if (cd.activity != null) cR.push({ label: 'Активность', value: cd.activity });
+            if (cd.bank != null) cR.push({ label: 'Казна страны', value: formatMoney(cd.bank), icon: 'bank' });
+            if (cd.claims != null) cR.push({ label: 'Территория', value: cd.claims + ' чанков', icon: 'grid' });
+            if (cd.capital) cR.push({ label: 'Столица', value: cd.capital.chunk_x + ':' + cd.capital.chunk_z, cls: 'accent', icon: 'landmark' });
+            if (cd.activity != null) cR.push({ label: 'Активность', value: cd.activity, icon: 'chart' });
         }
-    } else cR.push({ label: 'Страна', value: 'Нет' });
+    } else cR.push({ label: 'Страна', value: 'Нет', icon: 'flag' });
 
     var aR = [];
-    if (p.energy != null) aR.push({ label: 'Энергия', value: p.energy.toFixed(1) + (p.max_energy != null ? ' / ' + p.max_energy.toFixed(1) : ''), cls: 'warning' });
-    if (p.achievements_count != null) aR.push({ label: 'Достижений', value: p.achievements_count });
+    if (p.energy != null) aR.push({ label: 'Энергия', value: p.energy.toFixed(1) + (p.max_energy != null ? ' / ' + p.max_energy.toFixed(1) : ''), cls: 'warning', icon: 'bolt' });
+    if (p.achievements_count != null) aR.push({ label: 'Достижений', value: p.achievements_count, icon: 'trophy' });
     if (p.position) {
         var staleNote = p.position.stale ? ' §7(последняя)' : '';
-        aR.push({ label: 'Локация', value: Math.round(p.position.x) + ', ' + Math.round(p.position.y || 0) + ', ' + Math.round(p.position.z) + staleNote });
+        aR.push({ label: 'Локация', value: Math.round(p.position.x) + ', ' + Math.round(p.position.y || 0) + ', ' + Math.round(p.position.z) + staleNote, icon: 'map-pin' });
     }
 
     var panel = document.getElementById('player-modal-panels');
@@ -1198,7 +1198,8 @@ function renderPanel(title, rows) {
     return '<div class="player-panel"><div class="player-panel-title">' + escapeHtml(title) + '</div>' +
         valid.map(function (r) {
             var cp = r.copy ? '<button class="player-copy-btn" onclick="copyToClipboardSafe(\'' + escapeAttr(r.copy) + '\')">📋</button>' : '';
-            return '<div class="player-panel-row"><div class="row-label">' + escapeHtml(r.label) + '</div>' +
+            var iconAttr = r.icon ? ' data-icon="' + escapeAttr(r.icon) + '" data-icon-size="14"' : '';
+            return '<div class="player-panel-row"><div class="row-label"' + iconAttr + '>' + escapeHtml(r.label) + '</div>' +
                 '<div class="row-value ' + (r.cls || '') + '">' + escapeHtml(String(r.value)) + '</div>' + cp + '</div>';
         }).join('') + '</div>';
 }
