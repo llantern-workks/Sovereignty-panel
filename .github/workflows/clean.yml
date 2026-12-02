@@ -1,0 +1,38 @@
+name: Clean Specific Commits
+
+on:
+  workflow_dispatch: # Запуск вручную по кнопке во вкладке Actions
+
+permissions:
+  contents: write
+
+jobs:
+  filter-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Важно: скачиваем всю историю для фильтрации
+
+      - name: Install git-filter-repo
+        run: pip install git-filter-repo
+
+      - name: Remove auto-update commits
+        run: |
+          git filter-repo --force --commit-callback '
+            import re
+            msg = commit.message.decode("utf-8", errors="ignore").strip()
+            
+            # Проверяем точное совпадение с "Auto-update map"
+            # или шаблон "Tile X_Y update" (где X и Y — числа от 0 до 10)
+            if msg == "Auto-update map" or re.match(r"^Tile ([0-9]|10)_([0-9]|10) update$", msg):
+                commit.skip()
+          '
+
+      - name: Force push cleaned history
+        run: |
+          # git-filter-repo удаляет origin в целях безопасности, возвращаем его с токеном
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@://github.com{{ github.repository }}.git
+          git push --force --all
+          
