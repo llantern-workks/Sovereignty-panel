@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Нет соединения — Sovereignty</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5E4224">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<style>
+    :root {
+        --parch-1: #F4EBD3;
+        --parch-2: #EADFC2;
+        --ink: #2A1A0F;
+        --ink-soft: #4A3520;
+        --ink-pale: #6B5138;
+        --brass: #A88A48;
+        --brass-dark: #6E5828;
+        --wax: #8B2020;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+        color: var(--ink);
+        background: var(--parch-1);
+    }
+    .offline-card {
+        max-width: 460px;
+        width: 100%;
+        padding: 36px 28px 32px;
+        text-align: center;
+        background: var(--parch-2);
+        border: 1px solid var(--brass);
+        box-shadow: 0 0 0 4px var(--parch-1), 0 0 0 5px var(--brass-dark);
+    }
+    .offline-icon { width: 72px; height: 72px; margin: 0 auto 18px; display: block; }
+    .offline-title {
+        margin: 0 0 10px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+    .offline-text {
+        margin: 0 0 22px;
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+    }
+    .offline-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+    .offline-btn {
+        flex: 1 1 auto;
+        min-width: 150px;
+        min-height: 44px;
+        padding: 11px 20px;
+        font: inherit;
+        font-size: 15px;
+        color: var(--parch-1);
+        background: var(--wax);
+        border: 1px solid var(--brass-dark);
+        border-radius: 2px;
+        cursor: pointer;
+    }
+    .offline-btn.secondary {
+        color: var(--ink);
+        background: transparent;
+        border-color: var(--brass);
+    }
+    .offline-btn:focus-visible {
+        outline: 2px solid var(--wax);
+        outline-offset: 3px;
+    }
+    .offline-hint {
+        margin: 20px 0 0;
+        font-size: 13px;
+        color: var(--ink-pale);
+    }
+</style>
+</head>
+<body>
+<main class="offline-card" role="alert">
+    <svg class="offline-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M32 2 L57 11 L57 31 Q57 53 32 62 Q7 53 7 31 L7 11 Z"
+              fill="#8B2020" stroke="#2A1A0F" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M20 32 h24" stroke="#F4EBD3" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <h1 class="offline-title">Нет соединения</h1>
+    <p class="offline-text">
+        Панель не смогла связаться с сервером. Данные, которые уже были загружены раньше,
+        доступны на главной. Проверь сеть и попробуй снова.
+    </p>
+    <div class="offline-actions">
+        <button class="offline-btn" type="button" onclick="location.reload()">Обновить</button>
+        <button class="offline-btn secondary" type="button" onclick="location.href='./'">На главную</button>
+    </div>
+    <p class="offline-hint">IP сервера: sovereignty.millida.host</p>
+</main>
+</body>
+</html>

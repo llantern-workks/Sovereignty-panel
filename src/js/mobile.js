@@ -1,6 +1,15 @@
 /* ============================================================
-   SOVEREIGNTY PANEL · MOBILE.JS v1.5
+   SOVEREIGNTY PANEL · MOBILE.JS v1.6
    ============================================================
+   v1.6 (02.12.2026):
+     - Нижний бар сокращён до 5 основных вкладок + «Ещё»: 9 кнопок
+       по 44px не влезали даже в icon-only режим на 360px (9×44=396).
+     - Остальные вкладки (О нас, Хроники, Гайд, Команды, Активность)
+       переехали в шит «Ещё» — bottom sheet с фокус-ловушкой,
+       закрытием по Esc/оверлею и возвратом фокуса.
+     - syncBottomNavWithTabs подсвечивает «Ещё», если активен таб
+       из шита.
+
    v1.5 (06.11.2026):
      - Добавлены новые табы: home, about, countries, activity.
      - Табы chronicles, commands сохранены в массиве для скролла.
@@ -27,6 +36,9 @@
         { key: 'commands',   icon: 'keyboard', label: 'Команды' },
         { key: 'activity',   icon: 'flame',    label: 'Активность' }
     ];
+
+    /* Пять вкладок, которые остаются в нижнем баре. Остальные — в шите. */
+    var PRIMARY_KEYS = ['home', 'countries', 'map', 'players', 'activity'];
 
     var STORAGE_SCROLL = 'panel_scroll_memory';
     var STORAGE_HAPTICS = 'panel_haptics';
@@ -75,28 +87,212 @@
         nav.className = 'bottom-nav';
         nav.setAttribute('aria-label', 'Основная навигация');
 
-        for (var i = 0; i < TABS.length; i++) {
-            var t = TABS[i];
-            var btn = document.createElement('button');
-            btn.className = 'bn-btn' + (i === 0 ? ' active' : '');
-            btn.dataset.tab = t.key;
-            btn.type = 'button';
-            btn.setAttribute('aria-label', t.label);
-
-            var iconWrap = document.createElement('span');
-            iconWrap.className = 'bn-icon';
-            renderIconInto(iconWrap, t.icon);
-            btn.appendChild(iconWrap);
-
-            var label = document.createElement('span');
-            label.className = 'bn-label';
-            label.textContent = t.label;
-            btn.appendChild(label);
-
-            nav.appendChild(btn);
+        for (var i = 0; i < PRIMARY_KEYS.length; i++) {
+            var t = findTab(PRIMARY_KEYS[i]);
+            if (!t) continue;
+            nav.appendChild(buildNavButton(t, i === 0));
         }
-
+        nav.appendChild(buildMoreButton());
         return nav;
+    }
+
+    function findTab(key) {
+        for (var i = 0; i < TABS.length; i++) {
+            if (TABS[i].key === key) return TABS[i];
+        }
+        return null;
+    }
+
+    function buildNavButton(t, isActive) {
+        var btn = document.createElement('button');
+        btn.className = 'bn-btn' + (isActive ? ' active' : '');
+        btn.dataset.tab = t.key;
+        btn.type = 'button';
+        btn.setAttribute('aria-label', t.label);
+
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'bn-icon';
+        renderIconInto(iconWrap, t.icon);
+        btn.appendChild(iconWrap);
+
+        var label = document.createElement('span');
+        label.className = 'bn-label';
+        label.textContent = t.label;
+        btn.appendChild(label);
+        return btn;
+    }
+
+    function buildMoreButton() {
+        var btn = document.createElement('button');
+        btn.className = 'bn-btn bn-btn-more';
+        btn.type = 'button';
+        btn.setAttribute('aria-label', 'Ещё разделы');
+        btn.setAttribute('aria-haspopup', 'dialog');
+        btn.setAttribute('aria-expanded', 'false');
+
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'bn-icon';
+        renderIconInto(iconWrap, 'ellipsis');
+        btn.appendChild(iconWrap);
+
+        var label = document.createElement('span');
+        label.className = 'bn-label';
+        label.textContent = 'Ещё';
+        btn.appendChild(label);
+        return btn;
+    }
+
+    /* ============================================================
+       2b. ШИТ «ЕЩЁ» — вкладки, не попавшие в нижний бар
+       ============================================================ */
+    var MORE_ID = 'bottom-sheet-more';
+    var lastMoreFocus = null;
+
+    function secondaryTabs() {
+        var out = [];
+        for (var i = 0; i < TABS.length; i++) {
+            if (PRIMARY_KEYS.indexOf(TABS[i].key) === -1) out.push(TABS[i]);
+        }
+        return out;
+    }
+
+    function buildMoreSheet() {
+        var sheet = document.createElement('div');
+        sheet.id = MORE_ID;
+        sheet.className = 'bottom-sheet';
+        sheet.hidden = true;
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.setAttribute('aria-label', 'Ещё разделы');
+
+        var overlay = document.createElement('div');
+        overlay.className = 'bottom-sheet-overlay';
+        overlay.setAttribute('data-sheet-close', '1');
+        sheet.appendChild(overlay);
+
+        var panel = document.createElement('div');
+        panel.className = 'bottom-sheet-panel';
+
+        var grab = document.createElement('div');
+        grab.className = 'bottom-sheet-grab';
+        grab.setAttribute('aria-hidden', 'true');
+        panel.appendChild(grab);
+
+        var title = document.createElement('div');
+        title.className = 'bottom-sheet-title';
+        title.textContent = 'Ещё разделы';
+        panel.appendChild(title);
+
+        var list = document.createElement('div');
+        list.className = 'bottom-sheet-list';
+
+        var items = secondaryTabs();
+        for (var i = 0; i < items.length; i++) {
+            var t = items[i];
+            var btn = document.createElement('button');
+            btn.className = 'bottom-sheet-item';
+            btn.type = 'button';
+            btn.dataset.sheetTab = t.key;
+
+            var ic = document.createElement('span');
+            ic.className = 'bottom-sheet-item-icon';
+            renderIconInto(ic, t.icon);
+            btn.appendChild(ic);
+
+            var lbl = document.createElement('span');
+            lbl.className = 'bottom-sheet-item-label';
+            lbl.textContent = t.label;
+            btn.appendChild(lbl);
+
+            list.appendChild(btn);
+        }
+        panel.appendChild(list);
+
+        var links = document.createElement('div');
+        links.className = 'bottom-sheet-links';
+
+        var settingsBtn = document.createElement('button');
+        settingsBtn.className = 'bottom-sheet-link';
+        settingsBtn.type = 'button';
+        settingsBtn.dataset.sheetAction = 'settings';
+        settingsBtn.textContent = 'Настройки';
+        links.appendChild(settingsBtn);
+
+        var discord = document.createElement('a');
+        discord.className = 'bottom-sheet-link';
+        discord.href = 'https://discord.gg/DqmwdpBp3';
+        discord.target = '_blank';
+        discord.rel = 'noopener';
+        discord.textContent = 'Discord';
+        links.appendChild(discord);
+
+        panel.appendChild(links);
+        sheet.appendChild(panel);
+        document.body.appendChild(sheet);
+
+        overlay.addEventListener('click', closeMoreSheet);
+        list.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-sheet-tab]');
+            if (!b) return;
+            closeMoreSheet();
+            switchTab(b.dataset.sheetTab);
+        });
+        settingsBtn.addEventListener('click', function () {
+            closeMoreSheet();
+            var s = document.getElementById('panel-settings-btn');
+            if (s) s.click();
+        });
+        document.addEventListener('keydown', onMoreKeydown);
+        return sheet;
+    }
+
+    function ensureMoreSheet() {
+        return document.getElementById(MORE_ID) || buildMoreSheet();
+    }
+
+    function openMoreSheet() {
+        var sheet = ensureMoreSheet();
+        lastMoreFocus = document.activeElement;
+        sheet.hidden = false;
+        document.body.classList.add('sheet-open');
+        var moreBtn = document.querySelector('.bn-btn-more');
+        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'true');
+        var first = sheet.querySelector('.bottom-sheet-item');
+        if (first) setTimeout(function () { first.focus(); }, 30);
+    }
+
+    function closeMoreSheet() {
+        var sheet = document.getElementById(MORE_ID);
+        if (!sheet || sheet.hidden) return;
+        sheet.hidden = true;
+        document.body.classList.remove('sheet-open');
+        var moreBtn = document.querySelector('.bn-btn-more');
+        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+        if (lastMoreFocus && lastMoreFocus.focus) lastMoreFocus.focus();
+        lastMoreFocus = null;
+    }
+
+    function onMoreKeydown(e) {
+        var sheet = document.getElementById(MORE_ID);
+        if (!sheet || sheet.hidden) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMoreSheet();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        var focusables = sheet.querySelectorAll(
+            'button, a[href], [tabindex]:not([tabindex="-1"])');
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
     }
 
     function installBottomNav() {
@@ -109,8 +305,16 @@
 
         var nav = buildBottomNav();
         document.body.appendChild(nav);
+        ensureMoreSheet();
 
         nav.addEventListener('click', function (e) {
+            var moreBtn = e.target.closest('.bn-btn-more');
+            if (moreBtn) {
+                var sheet = document.getElementById(MORE_ID);
+                if (sheet && !sheet.hidden) closeMoreSheet();
+                else openMoreSheet();
+                return;
+            }
             var btn = e.target.closest('.bn-btn');
             if (!btn) return;
             switchTab(btn.dataset.tab);
@@ -199,9 +403,15 @@
         if (!nav) return;
         var activeTop = document.querySelector('.main-nav .nav-btn.active');
         var activeKey = activeTop ? activeTop.dataset.tab : 'home';
+        var inPrimary = PRIMARY_KEYS.indexOf(activeKey) !== -1;
         var btns = nav.querySelectorAll('.bn-btn');
         for (var i = 0; i < btns.length; i++) {
-            btns[i].classList.toggle('active', btns[i].dataset.tab === activeKey);
+            var btn = btns[i];
+            if (btn.classList.contains('bn-btn-more')) {
+                btn.classList.toggle('active', !inPrimary);
+                continue;
+            }
+            btn.classList.toggle('active', btn.dataset.tab === activeKey);
         }
     }
 
@@ -534,7 +744,7 @@
         });
 
         tick();
-        console.log('[Mobile] v1.5 ready (home + about + countries + activity)');
+        console.log('[Mobile] v1.6 ready (5 tabs + more sheet)');
     }
 
     if (document.readyState === 'loading') {
@@ -545,6 +755,8 @@
 
     window.PanelMobile = {
         switchTab: switchTab,
+        openMoreSheet: openMoreSheet,
+        closeMoreSheet: closeMoreSheet,
         refresh: function () {
             if (typeof window.CountryCards !== 'undefined' && window.CountryCards.refresh) {
                 window.CountryCards.refresh();

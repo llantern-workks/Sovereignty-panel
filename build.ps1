@@ -53,6 +53,7 @@ $jsFiles = @(
     'src/js/map-layers.js',
     'src/js/skin3d.js',
     'src/js/legend.js',
+    'src/js/online-history.js',
     'src/js/app.js',
     'src/js/skinview3d-override.js',
     'src/js/home.js',
@@ -70,6 +71,8 @@ $jsFiles = @(
     'src/js/deep-links.js',
     'src/js/panel-settings.js',
     'src/js/panel-export.js',
+    'src/js/passport-share.js',
+    'src/js/pwa.js',
     'src/js/panel-animations.js'
 )
 
@@ -136,6 +139,10 @@ $swPath = Join-Path $root 'sw.js'
 $sw = [System.IO.File]::ReadAllText($swPath, [System.Text.Encoding]::UTF8)
 $swVersion = 'v7-' + (Get-ShortHash ($cssVersion + $jsVersion))
 $swNew = [regex]::Replace($sw, "var STATIC_VERSION = 'v7[^']*';", "var STATIC_VERSION = '$swVersion';")
+# precache должен класть ровно те URL, что просит index.html, иначе
+# exact-match в SW не найдёт бандл и первая загрузка пойдёт в сеть.
+$swNew = [regex]::Replace($swNew, "var CSS_VERSION = '[^']*';", "var CSS_VERSION = '$cssVersion';")
+$swNew = [regex]::Replace($swNew, "var JS_VERSION  = '[^']*';", "var JS_VERSION  = '$jsVersion';")
 if ($swNew -ne $sw) {
     [System.IO.File]::WriteAllText($swPath, $swNew, $utf8)
     $swNote = 'sw.js обновлён'

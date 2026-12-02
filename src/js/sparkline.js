@@ -1,7 +1,16 @@
 /* ============================================================
-SOVEREIGNTY PANEL · SPARKLINE.JS v1.1
+SOVEREIGNTY PANEL · SPARKLINE.JS v1.2
 ============================================================
-График онлайна 24ч в стиле «Antique Atlas».
+График онлайна в стиле «Antique Atlas».
+
+ИЗМЕНЕНИЯ v1.2 (02.12.2026):
+
+- Переключатель диапазона «24 часа / 7 дней». Данные берутся из
+  window.OnlineHistory (localStorage, online-history.js), поэтому
+  график переживает перезагрузку и не теряет точки, которые
+  плагин уже выкинул из своего окна 24 ч.
+- Ось подписей зависит от диапазона: для 7 дней по краям стоят
+  даты, для 24 часов — «24ч назад / сейчас».
 
 ИЗМЕНЕНИЯ v1.1 (13.10.2026):
 
@@ -72,9 +81,15 @@ tooltipTextDim: '#6B5138'
 
 var hoverState = { x: -1, y: -1, active: false, idx: -1, points: [], w: 0, h: 0 };
 
-// ============================================================
-// 2. Основная функция
-// ============================================================
+var RANGE_LABELS = {
+    '24h': { back: '24ч назад', now: 'сейчас', empty: 'Нет данных за 24 часа', short: '24ч' },
+    '7d': { back: '7 дней назад', now: 'сейчас', empty: 'История копится с первого визита', short: '7д' }
+};
+var currentRange = '24h';
+
+/* ============================================================
+   2. Основная функция
+   ============================================================ */
 function drawSparkline(history) {
 var canvas = document.getElementById('sparkline-canvas');
 if (!canvas) return;
@@ -82,6 +97,7 @@ var wrap = canvas.parentElement;
 if (!wrap) return;
 
 var C = getColors();
+var labels = RANGE_LABELS[currentRange] || RANGE_LABELS['24h'];
 
 var dpr = window.devicePixelRatio || 1;
 var W = wrap.clientWidth || 800;
@@ -104,7 +120,7 @@ ctx.fillStyle = C.text;
 ctx.font = "italic 14px 'EB Garamond', Georgia, serif";
 ctx.textAlign = 'center';
 ctx.textBaseline = 'middle';
-ctx.fillText('Нет данных за 24 часа', W / 2, H / 2);
+ctx.fillText(labels.empty, W / 2, H / 2);
 setText('online-now', '0');
 setText('online-avg', '0');
 setText('online-peak', '0');
@@ -247,9 +263,9 @@ ctx.fillText('Пик ' + maxCount, W - 8, 6);
 
 ctx.textBaseline = 'bottom';
 ctx.textAlign = 'left';
-ctx.fillText('24ч назад', 8, H - 4);
+ctx.fillText(labels.back, 8, H - 4);
 ctx.textAlign = 'right';
-ctx.fillText('сейчас', W - 8, H - 4);
+ctx.fillText(labels.now, W - 8, H - 4);
 
 hoverState.points = points;
 hoverState.w = W;
@@ -395,18 +411,61 @@ redrawLastData();
 
 var lastHistory = null;
 function redrawLastData() {
-if (lastHistory) drawSparkline(lastHistory);
+if (lastHistory) render();
 }
 
 // ============================================================
-// 4. Override window.drawSparkline
+// 4. Override window.drawSparkline + диапазон 24ч/7д
 // ============================================================
+function seriesForRange(serverHistory) {
+if (window.OnlineHistory && typeof window.OnlineHistory.getSeries === 'function') {
+try {
+var series = window.OnlineHistory.getSeries(currentRange);
+if (series && series.length >= 2) return series;
+} catch (e) { /* падаем на снапшот плагина */ }
+}
+return serverHistory || [];
+}
+
+function render() {
+if (lastHistory) drawSparkline(seriesForRange(lastHistory));
+}
+
+function setRange(range) {
+if (!RANGE_LABELS[range] || range === currentRange) return;
+currentRange = range;
+try { localStorage.setItem('panel_online_range', range); } catch (e) {}
+syncRangeButtons();
+render();
+}
+
+function syncRangeButtons() {
+var buttons = document.querySelectorAll('[data-online-range]');
+for (var i = 0; i < buttons.length; i++) {
+var btn = buttons[i];
+var on = btn.getAttribute('data-online-range') === currentRange;
+btn.classList.toggle('active', on);
+btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+}
+
+function installRangeSwitch() {
+if (document.body.dataset.onlineRangeBound === '1') return;
+document.body.dataset.onlineRangeBound = '1';
+document.addEventListener('click', function (e) {
+var btn = e.target.closest('[data-online-range]');
+if (!btn) return;
+e.preventDefault();
+setRange(btn.getAttribute('data-online-range'));
+});
+}
+
 function installOverride() {
 if (window.__sparklinePatched) return;
 window.__sparklinePatched = true;
 window.drawSparkline = function (history) {
 lastHistory = history;
-drawSparkline(history);
+render();
 };
 }
 
@@ -415,7 +474,7 @@ drawSparkline(history);
 // ============================================================
 function installResize() {
 window.addEventListener('resize', debounce(function () {
-if (lastHistory) drawSparkline(lastHistory);
+if (lastHistory) render();
 }, 200), { passive: true });
 }
 
@@ -426,7 +485,7 @@ var obs = new MutationObserver(function () {
 var cur = document.documentElement.getAttribute('data-theme');
 if (cur !== last) {
 last = cur;
-if (lastHistory) drawSparkline(lastHistory);
+if (lastHistory) render();
 }
 });
 obs.observe(document.documentElement, {
@@ -452,15 +511,27 @@ installOverride();
 installHover();
 installResize();
 installThemeObserver();
+installRangeSwitch();
+
+try {
+var saved = localStorage.getItem('panel_online_range');
+if (saved && RANGE_LABELS[saved]) currentRange = saved;
+} catch (e) {}
+syncRangeButtons();
+
+/* Новая точка из online-history.js — перерисовать текущий диапазон. */
+document.addEventListener('panel:online-history', function () {
+if (lastHistory || currentRange === '7d') render();
+});
 
 setTimeout(function () {
 if (window.currentData && window.currentData.online_history) {
 lastHistory = window.currentData.online_history;
-drawSparkline(lastHistory);
 }
+render();
 }, 300);
 
-console.log('[Sparkline] v1.1 ready (antique + theme observer)');
+console.log('[Sparkline] v1.2 ready (ranges 24h/7d)');
 }
 
 if (document.readyState === 'loading') {

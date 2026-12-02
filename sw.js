@@ -1,6 +1,16 @@
 /* ============================================================
-   SOVEREIGNTY PANEL · SW.JS v1.5 (performance)
+   SOVEREIGNTY PANEL · SW.JS v1.6 (performance + offline)
    ============================================================
+   v1.6 (02.12.2026):
+     - ФИКС: для css/js больше не применяется cacheMatch с
+       ignoreSearch. Раньше precache-запись `./dist/bundle.js` без
+       ?v= матчилась на любой новый ?v=, и первая загрузка после
+       релиза отдавала старый бандл. Теперь exact-match по полному
+       URL, а ignoreSearch остался только для JSON (офлайн-данные).
+     - ДОБАВЛЕНА ветка navigation: офлайн-вход отдаёт offline.html
+       (precached) вместо ошибки браузера.
+     - offline.html в PRECACHE_URLS; новые иконки PWA тоже.
+
    v1.5 (30.11.2026):
      - CSS/JS собираются в bundle.css / bundle.js (build.ps1),
        поэтому precache прогревает два файла вместо ~40.
@@ -23,8 +33,14 @@
      TILES_VERSION  — только при перегенерации карты
    ============================================================ */
 
-var STATIC_VERSION = 'v7-735e35d9';
+var STATIC_VERSION = 'v7-a0895863';
 var TILES_VERSION  = 't2';
+var OFFLINE_URL    = './offline.html';
+
+/* Подставляет build.ps1: те же ?v=, что в index.html. Без этого
+   precache клал бы бандлы без версии, а exact-match их не находил. */
+var CSS_VERSION = 'bccdde36';
+var JS_VERSION  = '26e3699f';
 
 var CACHE_STATIC = 'sovereignty-static-' + STATIC_VERSION;
 var CACHE_TILES  = 'sovereignty-tiles-'  + TILES_VERSION;
@@ -33,10 +49,12 @@ var CACHE_TILES  = 'sovereignty-tiles-'  + TILES_VERSION;
 var PRECACHE_URLS = [
     './',
     './index.html',
-    './dist/bundle.css',
-    './dist/bundle.js',
+    './dist/bundle.css?v=' + CSS_VERSION,
+    './dist/bundle.js?v=' + JS_VERSION,
     './guide.html',
+    OFFLINE_URL,
     './assets/img/favicon.svg',
+    './assets/img/icon-192.png',
     './site.webmanifest'
 ];
 
@@ -83,6 +101,12 @@ self.addEventListener('fetch', function (event) {
     var sameOrigin = url.origin === self.location.origin;
     var isRawGitHub = url.hostname === 'raw.githubusercontent.com';
 
+    // Навигация (открытие страницы) — сеть, а офлайн отдаём оболочку
+    if (req.mode === 'navigate') {
+        event.respondWith(navigateWithOffline(req));
+        return;
+    }
+
     // Тайлы карты
     if ((sameOrigin || isRawGitHub) && url.pathname.indexOf('/data/tiles/') !== -1) {
         event.respondWith(cacheFirstTile(req, CACHE_TILES));
@@ -101,8 +125,8 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
-    // CSS / JS / SVG / шрифты
-    if (url.pathname.match(/\.(css|js|mjs|svg|woff2?|ttf|eot)$/i)) {
+    // CSS / JS / SVG / шрифты — exact-match: версия живёт в query
+    if (url.pathname.match(/\.(css|js|mjs|svg|png|woff2?|ttf|eot)$/i)) {
         event.respondWith(staleWhileRevalidate(req, CACHE_STATIC));
         return;
     }
@@ -113,6 +137,37 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 });
+
+/* Навигация: сначала сеть, при обрыве — закэшированная оболочка,
+   а если и её нет — offline.html. */
+function navigateWithOffline(req) {
+    return fetch(req).then(function (response) {
+        if (response && response.ok) {
+            var clone = response.clone();
+            caches.open(CACHE_STATIC).then(function (cache) {
+                cache.put(req, clone).catch(function () {});
+            });
+        }
+        return response;
+    }).catch(function () {
+        return caches.open(CACHE_STATIC).then(function (cache) {
+            return cache.match(req).then(function (exact) {
+                if (exact) return exact;
+                return cache.match('./index.html').then(function (shell) {
+                    if (shell) return shell;
+                    return cache.match(OFFLINE_URL).then(function (offline) {
+                        if (offline) return offline;
+                        return new Response(
+                            '<!DOCTYPE html><meta charset="utf-8"><title>Нет соединения</title>' +
+                            '<p style="font-family:Georgia,serif">Нет соединения. Проверьте сеть и обновите страницу.</p>',
+                            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+                        );
+                    });
+                });
+            });
+        });
+    });
+}
 
 function cacheFirstTile(req, cacheName) {
     return caches.open(cacheName).then(function (cache) {
@@ -154,8 +209,8 @@ function stripQuery(url) {
 }
 
 /* Совпадение по URL, а при промахе — без учёта query.
-   Нужно, чтобы precache без ?v= отдавал свежие bundle.css/js
-   и чтобы офлайн-JSON отдавался при новом ?t=. */
+   Используется ТОЛЬКО для JSON: офлайн-данные должны отдаваться
+   при новом ?t=. Для css/js это опасно (см. v1.6) — там exact-match. */
 function cacheMatch(cache, req) {
     return cache.match(req).then(function (hit) {
         if (hit) return hit;
@@ -175,9 +230,12 @@ function cacheFirstLongTerm(req, cacheName) {
     });
 }
 
+/* Стили/скрипты версионируются через ?v=<hash>, поэтому ключ кэша
+   должен совпадать побайтово: иначе старый бандл без query отдаётся
+   на новый ?v= и релиз «не доезжает» до пользователя. */
 function staleWhileRevalidate(req, cacheName) {
     return caches.open(cacheName).then(function (cache) {
-        return cacheMatch(cache, req).then(function (cached) {
+        return cache.match(req).then(function (cached) {
             var network = fetch(req).then(function (response) {
                 if (response && response.ok) cache.put(req, response.clone()).catch(function () {});
                 return response;

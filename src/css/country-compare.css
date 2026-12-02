@@ -269,3 +269,24 @@
 :root[data-theme="dark"] .cmp-picker-item:hover {
     background: rgba(201, 168, 96, 0.14);
 }
+
+/* ------------------------------------------------------------
+   v1.3: мини-график истории чанков в строке сравнения
+------------------------------------------------------------ */
+.cmp-spark {
+    display: block;
+    margin: 0 auto;
+    color: var(--ink-faded, #6B5138);
+    opacity: 0.85;
+}
+.cmp-spark.up { color: var(--olive, #52682A); }
+.cmp-spark.down { color: var(--wax, #8B2020); }
+.cmp-spark-empty { color: var(--ink-pale, #8A7558); font-size: 13px; }
+:root[data-theme="dark"] .cmp-spark { color: var(--ink-faded); }
+:root[data-theme="dark"] .cmp-spark.up { color: #A8C870; }
+:root[data-theme="dark"] .cmp-spark.down { color: #F09090; }
+
+@media (max-width: 768px) {
+    .cmp-spark { width: 84px; height: 22px; }
+}
+

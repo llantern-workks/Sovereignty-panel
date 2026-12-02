@@ -240,6 +240,10 @@
                     String(a.pacts || 0), String(b.pacts || 0), 'num') +
                 metricRow('Активных войн', a.active_wars || 0, b.active_wars || 0,
                     String(a.active_wars || 0), String(b.active_wars || 0), 'num', 'inverse') +
+                metricRow('Уровень ферм', a.farm_level || 0, b.farm_level || 0,
+                    String(a.farm_level || 0), String(b.farm_level || 0), 'num') +
+                historyRow(a, b) +
+                plainRow('Столица', capitalText(a), capitalText(b)) +
                 metricRow('Фермы', a.chunks_farm || 0, b.chunks_farm || 0,
                     String(a.chunks_farm || 0), String(b.chunks_farm || 0), 'num') +
                 metricRow('Шахты', a.chunks_mining || 0, b.chunks_mining || 0,
@@ -282,6 +286,59 @@
                     '<b class="' + money + '">' + dispB + '</b>' +
                     (bBetter ? '<span class="cmp-arrow right">▶</span>' : '') +
                 '</div>';
+    }
+
+    /* Строка без сравнения — для величин, которые нельзя «сложить»
+       в одну шкалу (столица, координаты, история). */
+    function plainRow(label, dispA, dispB) {
+        return '<div class="cmp-cell left"><b>' + dispA + '</b></div>' +
+               '<div class="cmp-row-label">' + escapeHtml(label) + '</div>' +
+               '<div class="cmp-cell"><b>' + dispB + '</b></div>';
+    }
+
+    /* Мини-график истории чанков: 7 точек, общий максимум у обоих,
+       чтобы формы читались в одинаковом масштабе. */
+    function historyRow(a, b) {
+        var ha = Array.isArray(a.claims_history) ? a.claims_history : null;
+        var hb = Array.isArray(b.claims_history) ? b.claims_history : null;
+        if (!ha && !hb) return '';
+        return '<div class="cmp-cell left">' + sparkSvg(ha, b, 'left') + '</div>' +
+               '<div class="cmp-row-label">Чанки за 7 дней</div>' +
+               '<div class="cmp-cell">' + sparkSvg(hb, a, 'right') + '</div>';
+    }
+
+    function sparkSvg(series, other, side) {
+        if (!Array.isArray(series) || series.length < 2) {
+            return '<span class="cmp-spark-empty">—</span>';
+        }
+        var all = series.concat(Array.isArray(other && other.claims_history) ? other.claims_history : []);
+        var max = Math.max.apply(null, all);
+        var min = Math.min.apply(null, all);
+        var span = Math.max(1, max - min);
+        var w = 108, h = 26, pad = 2;
+        var step = (w - pad * 2) / (series.length - 1);
+        var pts = [];
+        for (var i = 0; i < series.length; i++) {
+            var x = pad + i * step;
+            var y = pad + (h - pad * 2) * (1 - (series[i] - min) / span);
+            pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+        }
+        var lastIdx = series.length - 1;
+        var lastX = (pad + lastIdx * step).toFixed(1);
+        var lastY = (pad + (h - pad * 2) * (1 - (series[lastIdx] - min) / span)).toFixed(1);
+        var up = series[lastIdx] >= series[0];
+        return '<svg class="cmp-spark ' + (up ? 'up' : 'down') + '" viewBox="0 0 ' + w + ' ' + h + '" ' +
+               'width="' + w + '" height="' + h + '" aria-hidden="true" focusable="false">' +
+               '<polyline points="' + pts.join(' ') + '" fill="none" ' +
+               'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+               '<circle cx="' + lastX + '" cy="' + lastY + '" r="2.4" fill="currentColor"/>' +
+               '</svg>';
+    }
+
+    function capitalText(c) {
+        var cap = c && c.capital;
+        if (!cap || cap.chunk_x == null || cap.chunk_z == null) return '—';
+        return cap.chunk_x + ':' + cap.chunk_z;
     }
 
     // ============================================================

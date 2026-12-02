@@ -215,6 +215,23 @@ header h1 {
     border-color: var(--brass-light);
 }
 
+/* PWA: кнопка установки (pwa.js) */
+.pwa-install-btn {
+    background: linear-gradient(180deg, var(--olive, #52682A) 0%, #435620 100%);
+    border-color: #435620;
+    color: var(--parch-1);
+    white-space: nowrap;
+}
+.pwa-install-btn:hover {
+    background: linear-gradient(180deg, #647C34 0%, var(--olive, #52682A) 100%);
+    border-color: var(--olive, #52682A);
+    color: var(--parch-1);
+}
+.pwa-install-btn:focus-visible {
+    outline: 2px solid var(--wax);
+    outline-offset: 2px;
+}
+
 /* ------------------------------------------------------------
    DATA ALERT — плашка о неудачном обновлении данных
    ------------------------------------------------------------ */
@@ -553,6 +570,46 @@ header h1 {
    SPARKLINE
    ------------------------------------------------------------ */
 #panel-online-chart .chart-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* Переключатель диапазона графика онлайна — v1.2 sparkline.js */
+.online-range-switch {
+    display: inline-flex;
+    gap: 0;
+    margin: 0 0 10px;
+    border: 1px solid rgba(168, 138, 72, 0.45);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.online-range-btn {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13px;
+    line-height: 1;
+    padding: 7px 14px;
+    min-height: 32px;
+    background: transparent;
+    border: 0;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.online-range-btn + .online-range-btn { border-left: 1px solid rgba(168, 138, 72, 0.35); }
+.online-range-btn:hover { background: rgba(168, 138, 72, 0.14); }
+.online-range-btn.active {
+    background: rgba(168, 138, 72, 0.28);
+    color: var(--ink);
+    font-weight: 600;
+}
+.online-range-btn:focus-visible {
+    outline: 2px solid var(--wax);
+    outline-offset: -2px;
+}
+:root[data-theme="dark"] .online-range-switch { border-color: rgba(201, 168, 96, 0.4); }
+:root[data-theme="dark"] .online-range-btn { color: var(--ink-soft); }
+:root[data-theme="dark"] .online-range-btn.active {
+    background: rgba(201, 168, 96, 0.24);
+    color: var(--parch-1);
+}
+
 .chart-stat {
     font-family: 'EB Garamond', Georgia, serif;
     font-size: 13px;

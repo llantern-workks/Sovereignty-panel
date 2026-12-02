@@ -55,7 +55,7 @@
 
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon-dark.svg" media="(prefers-color-scheme: dark)">
-    <link rel="apple-touch-icon" href="assets/img/favicon.svg">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/img/icon-192.png">
     <link rel="manifest" href="site.webmanifest">
     <link rel="mask-icon" href="assets/img/favicon.svg" color="#8B2020">
     <meta name="apple-mobile-web-app-title" content="Sovereignty">
@@ -67,7 +67,7 @@
 
     <!-- CSS и JS собраны в bundle.css / bundle.js скриптом build.ps1.
          После правок исходников: build.cmd (он же обновит ?v= и версию SW). -->
-    <link rel="stylesheet" href="dist/bundle.css?v=7b0686e2">
+    <link rel="stylesheet" href="dist/bundle.css?v=bccdde36">
 </head>
 <body>
     <header>
@@ -177,6 +177,10 @@
                                 <span class="chart-stat">Средний: <b id="online-avg">0</b></span>
                                 <span class="chart-stat">Пик: <b id="online-peak">0</b></span>
                             </div>
+                        </div>
+                        <div class="online-range-switch" role="group" aria-label="Диапазон графика онлайна">
+                            <button class="online-range-btn active" type="button" data-online-range="24h" aria-pressed="true">24 часа</button>
+                            <button class="online-range-btn" type="button" data-online-range="7d" aria-pressed="false">7 дней</button>
                         </div>
                         <div class="sparkline-wrap"><canvas id="sparkline-canvas"></canvas></div>
                     </section>
@@ -530,6 +534,6 @@
          home, panel-perf, perf-bundle, panel-fixes, sparkline, panel-loading,
          map-enhance, mobile, theme-switcher, country-passport, guide-enhance,
          country-compare, deep-links, panel-settings, panel-export, panel-animations -->
-    <script src="dist/bundle.js?v=1f569ca0" defer></script>
+    <script src="dist/bundle.js?v=26e3699f" defer></script>
 </body>
 </html>

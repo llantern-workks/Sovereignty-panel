@@ -219,6 +219,23 @@ header h1 {
     border-color: var(--brass-light);
 }
 
+/* PWA: кнопка установки (pwa.js) */
+.pwa-install-btn {
+    background: linear-gradient(180deg, var(--olive, #52682A) 0%, #435620 100%);
+    border-color: #435620;
+    color: var(--parch-1);
+    white-space: nowrap;
+}
+.pwa-install-btn:hover {
+    background: linear-gradient(180deg, #647C34 0%, var(--olive, #52682A) 100%);
+    border-color: var(--olive, #52682A);
+    color: var(--parch-1);
+}
+.pwa-install-btn:focus-visible {
+    outline: 2px solid var(--wax);
+    outline-offset: 2px;
+}
+
 /* ------------------------------------------------------------
    DATA ALERT — плашка о неудачном обновлении данных
    ------------------------------------------------------------ */
@@ -557,6 +574,46 @@ header h1 {
    SPARKLINE
    ------------------------------------------------------------ */
 #panel-online-chart .chart-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* Переключатель диапазона графика онлайна — v1.2 sparkline.js */
+.online-range-switch {
+    display: inline-flex;
+    gap: 0;
+    margin: 0 0 10px;
+    border: 1px solid rgba(168, 138, 72, 0.45);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.online-range-btn {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13px;
+    line-height: 1;
+    padding: 7px 14px;
+    min-height: 32px;
+    background: transparent;
+    border: 0;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.online-range-btn + .online-range-btn { border-left: 1px solid rgba(168, 138, 72, 0.35); }
+.online-range-btn:hover { background: rgba(168, 138, 72, 0.14); }
+.online-range-btn.active {
+    background: rgba(168, 138, 72, 0.28);
+    color: var(--ink);
+    font-weight: 600;
+}
+.online-range-btn:focus-visible {
+    outline: 2px solid var(--wax);
+    outline-offset: -2px;
+}
+:root[data-theme="dark"] .online-range-switch { border-color: rgba(201, 168, 96, 0.4); }
+:root[data-theme="dark"] .online-range-btn { color: var(--ink-soft); }
+:root[data-theme="dark"] .online-range-btn.active {
+    background: rgba(201, 168, 96, 0.24);
+    color: var(--parch-1);
+}
+
 .chart-stat {
     font-family: 'EB Garamond', Georgia, serif;
     font-size: 13px;
@@ -1846,6 +1903,41 @@ button.player-modal-btn {
     font-size: 13px !important;
     font-family: 'EB Garamond', Georgia, serif !important;
     cursor: pointer !important;
+    transition: background .15s, border-color .15s !important;
+}
+
+.legend-item:hover {
+    background: rgba(201, 168, 96, 0.24) !important;
+    border-color: var(--brass-light) !important;
+}
+
+/* Выбранная страна на карте. Класс .highlight ставит highlightCountry(),
+   до этого он был «пустым» — чип визуально не реагировал. */
+.legend-item.highlight {
+    background: rgba(201, 168, 96, 0.30) !important;
+    border-color: var(--wax) !important;
+    box-shadow: 0 0 0 1px var(--wax) inset !important;
+    font-weight: 600 !important;
+}
+
+/* Цветной квадрат страны: без размеров он схлопывался в 0×0
+   (flex-элемент без width/height и без контента). */
+.legend-color {
+    flex: 0 0 auto !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 2px !important;
+    border: 1px solid rgba(42, 26, 15, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Чипы — div с role="button", поэтому дефолтного кольца фокуса нет.
+   Без этого фокуса клавиатурой не видно вообще. */
+.legend-item:focus-visible,
+.map-symbol-legend-header:focus-visible,
+.map-symbol-legend-toggle:focus-visible {
+    outline: 2px solid var(--wax) !important;
+    outline-offset: 2px !important;
 }
 
 /* Кнопка CSV и PNG */
@@ -2350,30 +2442,31 @@ tr.row-flash-new td {
 
 /* ==== source: src/css/legend.css ==== */
 /* ============================================================
-   legend.css — Легенда символов карты (v1.0)
+   legend.css — Легенда символов карты (v1.1)
+   v1.1: палитра приведена к пергамент/латунь вместо тёмно-синей.
    ============================================================ */
 
 .map-symbol-legend {
     margin-top: 16px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    background: var(--parch-1);
+    border: 1px solid var(--brass);
+    border-radius: 3px;
     overflow: hidden;
     transition: border-color .15s;
 }
-.map-symbol-legend:hover { border-color: #3a4055; }
+.map-symbol-legend:hover { border-color: var(--brass-light); }
 
 .map-symbol-legend-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    background: rgba(0, 0, 0, .15);
+    background: rgba(201, 168, 96, .10);
     cursor: pointer;
     user-select: none;
     transition: background .15s;
 }
-.map-symbol-legend-header:hover { background: rgba(99, 102, 241, .08); }
+.map-symbol-legend-header:hover { background: rgba(201, 168, 96, .20); }
 
 .map-symbol-legend-title {
     font-size: 13px;
@@ -2394,16 +2487,24 @@ tr.row-flash-new td {
 .map-symbol-legend-toggle {
     background: transparent;
     border: none;
-    color: var(--text-dim);
-    font-size: 16px;
+    color: var(--ink-faded);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
     cursor: pointer;
-    padding: 0 6px;
+    padding: 0;
     line-height: 1;
     font-family: inherit;
-    transition: color .15s, transform .2s;
-    pointer-events: none;
+    transition: color .15s;
 }
-.map-symbol-legend.collapsed .map-symbol-legend-toggle { content: '▸'; }
+.map-symbol-legend-toggle:hover { color: var(--ink); }
+
+.msl-caret {
+    transition: transform .18s ease;
+}
+.map-symbol-legend.collapsed .msl-caret { transform: rotate(-90deg); }
 
 .map-symbol-legend-body {
     padding: 14px 16px 16px;
@@ -2421,12 +2522,12 @@ tr.row-flash-new td {
     gap: 12px;
     align-items: center;
     padding: 8px 10px;
-    background: rgba(0, 0, 0, .18);
-    border-radius: 8px;
+    background: rgba(201, 168, 96, .10);
+    border-radius: 3px;
     border-left: 2px solid transparent;
     transition: background .15s;
 }
-.msl-item:hover { background: rgba(0, 0, 0, .3); }
+.msl-item:hover { background: rgba(201, 168, 96, .20); }
 
 .msl-item.msl-wide {
     grid-column: 1 / -1;
@@ -2464,11 +2565,11 @@ tr.row-flash-new td {
     width: 30px;
     height: 30px;
     border-radius: 4px;
-    background: rgba(99, 102, 241, .2);
-    border: 2px solid #6366f1;
+    background: rgba(201, 168, 96, .28);
+    border: 2px solid var(--brass-light);
     box-shadow:
-        0 0 0 1px rgba(42, 26, 16, .9),
-        0 0 6px rgba(99, 102, 241, .6);
+        0 0 0 1px rgba(42, 26, 15, .9),
+        0 0 6px rgba(201, 168, 96, .5);
     position: relative;
 }
 
@@ -2485,11 +2586,11 @@ tr.row-flash-new td {
     border-top-style: solid;
     border-radius: 1px;
 }
-.msl-line-ally  { border-top-color: #f0e6c8; box-shadow: 0 0 4px rgba(240, 230, 200, .5); }
-.msl-line-mil   { border-top-color: #b03c2d; border-top-style: dashed; }
-.msl-line-trade { border-top-color: #dcb446; border-top-style: dashed; }
-.msl-line-def   { border-top-color: #5a8cb4; border-top-style: dashed; }
-.msl-line-nonag { border-top-color: #8c8278; border-top-style: dashed; }
+.msl-line-ally  { border-top-color: var(--brass-light); box-shadow: 0 0 4px rgba(201, 168, 96, .5); }
+.msl-line-mil   { border-top-color: var(--wax-light); border-top-style: dashed; }
+.msl-line-trade { border-top-color: var(--amber); border-top-style: dashed; }
+.msl-line-def   { border-top-color: var(--olive); border-top-style: dashed; }
+.msl-line-nonag { border-top-color: var(--ink-pale); border-top-style: dashed; }
 
 .msl-pact-stack {
     display: flex;
@@ -2537,11 +2638,11 @@ tr.row-flash-new td {
     width: 22px;
     height: 22px;
     border-radius: 4px;
-    background: #2a2f3e;
-    border: 2px solid #22c55e;
+    background: var(--parch-3);
+    border: 2px solid var(--olive);
     box-shadow:
-        0 3px 6px rgba(0, 0, 0, .6),
-        0 0 8px rgba(34, 197, 94, .5);
+        0 3px 6px rgba(0, 0, 0, .35),
+        0 0 8px rgba(82, 104, 42, .45);
     position: relative;
 }
 .msl-player::after {
@@ -2549,12 +2650,12 @@ tr.row-flash-new td {
     position: absolute;
     inset: 2px;
     border-radius: 2px;
-    background: linear-gradient(135deg, #8b5a2b 0%, #6b4419 100%);
+    background: linear-gradient(135deg, #8B5A2B 0%, #6B4419 100%);
 }
 
 .msl-player-offline {
-    border-color: #8b91a6;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, .6);
+    border-color: var(--ink-pale);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, .3);
     opacity: .7;
 }
 .msl-player-offline::after { background: linear-gradient(135deg, #565a68 0%, #3a3d48 100%); }
@@ -4773,6 +4874,27 @@ border-color: var(--brass-light);
     background: rgba(201, 168, 96, 0.14);
 }
 
+/* ------------------------------------------------------------
+   v1.3: мини-график истории чанков в строке сравнения
+------------------------------------------------------------ */
+.cmp-spark {
+    display: block;
+    margin: 0 auto;
+    color: var(--ink-faded, #6B5138);
+    opacity: 0.85;
+}
+.cmp-spark.up { color: var(--olive, #52682A); }
+.cmp-spark.down { color: var(--wax, #8B2020); }
+.cmp-spark-empty { color: var(--ink-pale, #8A7558); font-size: 13px; }
+:root[data-theme="dark"] .cmp-spark { color: var(--ink-faded); }
+:root[data-theme="dark"] .cmp-spark.up { color: #A8C870; }
+:root[data-theme="dark"] .cmp-spark.down { color: #F09090; }
+
+@media (max-width: 768px) {
+    .cmp-spark { width: 84px; height: 22px; }
+}
+
+
 /* ==== source: src/css/country-sparkline.css ==== */
 /* ============================================================
    SOVEREIGNTY PANEL · COUNTRY-SPARKLINE.CSS v1.0
@@ -6569,6 +6691,131 @@ border-color: var(--brass-light);
         width: 24px;
         height: 24px;
     }
+}
+
+/* ------------------------------------------------------------
+   1b. ШИТ «ЕЩЁ» — v1.6
+   ------------------------------------------------------------
+   В нижний бар влезают только 5 вкладок (5×44=220px при 360px
+   экрана). Остальные — здесь, в bottom sheet.
+   ------------------------------------------------------------ */
+.bottom-sheet { display: none; }
+body.sheet-open { overflow: hidden; }
+
+@media (max-width: 768px) {
+    .bottom-sheet {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 950;
+    }
+    .bottom-sheet[hidden] { display: none; }
+    .bottom-sheet-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 12, 4, 0.55);
+        animation: sheet-fade 0.18s ease-out;
+    }
+    .bottom-sheet-panel {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        max-height: 78vh;
+        overflow-y: auto;
+        padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+        background: linear-gradient(180deg, #5E4224 0%, #3E2C18 100%);
+        border-top: 2px solid var(--brass);
+        border-radius: 14px 14px 0 0;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+        animation: sheet-up 0.22s cubic-bezier(0.22, 0.9, 0.3, 1);
+    }
+    .bottom-sheet-grab {
+        width: 42px;
+        height: 4px;
+        margin: 6px auto 12px;
+        border-radius: 2px;
+        background: rgba(201, 168, 96, 0.45);
+    }
+    .bottom-sheet-title {
+        margin: 0 0 12px;
+        font-family: 'EB Garamond', Georgia, serif;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(244, 235, 211, 0.6);
+    }
+    .bottom-sheet-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .bottom-sheet-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 10px 14px;
+        font-family: 'EB Garamond', Georgia, serif;
+        font-size: 15px;
+        text-align: left;
+        color: var(--parch-1);
+        background: rgba(201, 168, 96, 0.1);
+        border: 1px solid rgba(201, 168, 96, 0.3);
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .bottom-sheet-item:active { background: rgba(201, 168, 96, 0.22); }
+    .bottom-sheet-item:focus-visible {
+        outline: 2px solid var(--brass-light);
+        outline-offset: 2px;
+    }
+    .bottom-sheet-item-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        color: var(--brass-light);
+    }
+    .bottom-sheet-item-icon svg { width: 100%; height: 100%; }
+    .bottom-sheet-links {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(201, 168, 96, 0.25);
+    }
+    .bottom-sheet-link {
+        flex: 1 1 auto;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'EB Garamond', Georgia, serif;
+        font-size: 14px;
+        color: rgba(244, 235, 211, 0.85);
+        background: transparent;
+        border: 1px solid rgba(201, 168, 96, 0.35);
+        border-radius: 4px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .bottom-sheet-link:focus-visible {
+        outline: 2px solid var(--brass-light);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+@keyframes sheet-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bottom-sheet-panel, .bottom-sheet-overlay { animation: none; }
 }
 
 /* ------------------------------------------------------------
