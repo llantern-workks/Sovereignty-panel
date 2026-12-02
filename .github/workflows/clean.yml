@@ -29,5 +29,11 @@ jobs:
 
       - name: Force push cleaned history
         run: |
-          git remote add origin "https://github.com{{ github.repository }}.git"
+          # git-filter-repo удаляет origin, поэтому добавляем его заново с корректным URL
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          
+          # ВАЖНО: используем GITHUB_TOKEN для аутентификации
+          git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          
           git push --force --all
+          git push --force --tags
