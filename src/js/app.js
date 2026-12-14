@@ -418,7 +418,7 @@ function renderMeta() {
         var ago = m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : Math.floor(m / 60) + ' ч назад';
         var ub = document.getElementById('updated-badge'); setBadgeText(ub, 'Обновлено: ' + ago);
     }
-    var countries = currentData.countries || [], players = currentData.players || [];
+    var countries = getRankedCountries(), players = currentData.players || [];
     setText('countries-count', countries.length);
     setText('total-claims', countries.reduce(function (s, c) { return s + (c.claims || 0); }, 0).toLocaleString('ru-RU'));
     setText('total-bank', formatMoney(countries.reduce(function (s, c) { return s + (c.bank || 0); }, 0)));
@@ -443,10 +443,22 @@ function getCountryColor(country) {
 
 function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
+/* ============ СПАВН-СТРАНА ============
+   Сервер отдаёт тип страны (country_type=spawn). Карте она нужна —
+   по ней рисуются границы и легенда; в топы и счётчики не попадает. */
+function isSpawnCountry(c) {
+    return !!c && String(c.type || '').toLowerCase() === 'spawn';
+}
+
+function getRankedCountries() {
+    var list = (currentData && currentData.countries) || [];
+    return list.filter(function (c) { return !isSpawnCountry(c); });
+}
+
 /* ============ COUNTRIES ============ */
 function renderCountries() {
     if (!currentData) return;
-    var countries = (currentData.countries || []).slice();
+    var countries = getRankedCountries().slice();
     countries.sort(function (a, b) {
         if (currentSort === 'bank') return (b.bank || 0) - (a.bank || 0);
         if (currentSort === 'energy') return (b.energy || 0) - (a.energy || 0);

@@ -244,10 +244,20 @@
 
     /* ============================================================
        5. RENDER COUNTRIES
+       Спавн-страна (type=spawn) на карте нужна, но в топе — нет.
        ============================================================ */
+    function isSpawnCountry(c) {
+        return !!c && String(c.type || '').toLowerCase() === 'spawn';
+    }
+
+    function getRankedCountries() {
+        var list = (window.currentData && window.currentData.countries) || [];
+        return list.filter(function (c) { return !isSpawnCountry(c); });
+    }
+
     function renderCountries() {
         if (!window.currentData) return;
-        var countries = (window.currentData.countries || []).slice();
+        var countries = getRankedCountries().slice();
         var sortMode = window.currentSort || 'claims';
         countries.sort(function (a, b) {
             if (sortMode === 'bank') return (b.bank || 0) - (a.bank || 0);
@@ -383,7 +393,7 @@
         if (!container) return;
         var data = window.currentData;
         if (!data) return;
-        var countries = (data.countries || []).slice();
+        var countries = getRankedCountries().slice();
         var sortMode = window.currentSort || 'claims';
         countries.sort(function (a, b) {
             if (sortMode === 'bank') return (b.bank || 0) - (a.bank || 0);

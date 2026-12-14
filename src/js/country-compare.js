@@ -64,7 +64,9 @@
         if (!data || !data.countries) return;
 
         var others = data.countries.filter(function (c) {
-            return c.name !== firstCountryName;
+            // Спавн-страна — фон карты, а не участник сравнений и топов.
+            var isSpawn = String(c.type || '').toLowerCase() === 'spawn';
+            return c.name !== firstCountryName && !isSpawn;
         });
         if (others.length === 0) {
             if (typeof window.showToast === 'function') {

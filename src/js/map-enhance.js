@@ -55,9 +55,12 @@
             }
         }
 
-        // Fallback: первая страна из списка
+        // Fallback: первая игровая страна — спавн-страна не в счёт.
         if (data.countries && data.countries.length > 0) {
-            return data.countries[0].name;
+            for (var j = 0; j < data.countries.length; j++) {
+                var c = data.countries[j];
+                if (String(c.type || '').toLowerCase() !== 'spawn') return c.name;
+            }
         }
 
         return null;

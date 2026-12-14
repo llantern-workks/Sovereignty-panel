@@ -1499,7 +1499,7 @@ function renderMeta() {
         var ago = m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : Math.floor(m / 60) + ' ч назад';
         var ub = document.getElementById('updated-badge'); setBadgeText(ub, 'Обновлено: ' + ago);
     }
-    var countries = currentData.countries || [], players = currentData.players || [];
+    var countries = getRankedCountries(), players = currentData.players || [];
     setText('countries-count', countries.length);
     setText('total-claims', countries.reduce(function (s, c) { return s + (c.claims || 0); }, 0).toLocaleString('ru-RU'));
     setText('total-bank', formatMoney(countries.reduce(function (s, c) { return s + (c.bank || 0); }, 0)));
@@ -1524,10 +1524,22 @@ function getCountryColor(country) {
 
 function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
+/* ============ СПАВН-СТРАНА ============
+   Сервер отдаёт тип страны (country_type=spawn). Карте она нужна —
+   по ней рисуются границы и легенда; в топы и счётчики не попадает. */
+function isSpawnCountry(c) {
+    return !!c && String(c.type || '').toLowerCase() === 'spawn';
+}
+
+function getRankedCountries() {
+    var list = (currentData && currentData.countries) || [];
+    return list.filter(function (c) { return !isSpawnCountry(c); });
+}
+
 /* ============ COUNTRIES ============ */
 function renderCountries() {
     if (!currentData) return;
-    var countries = (currentData.countries || []).slice();
+    var countries = getRankedCountries().slice();
     countries.sort(function (a, b) {
         if (currentSort === 'bank') return (b.bank || 0) - (a.bank || 0);
         if (currentSort === 'energy') return (b.energy || 0) - (a.energy || 0);
@@ -3983,10 +3995,20 @@ window.initMapSymbolLegend = initMapSymbolLegend;
 
     /* ============================================================
        5. RENDER COUNTRIES
+       Спавн-страна (type=spawn) на карте нужна, но в топе — нет.
        ============================================================ */
+    function isSpawnCountry(c) {
+        return !!c && String(c.type || '').toLowerCase() === 'spawn';
+    }
+
+    function getRankedCountries() {
+        var list = (window.currentData && window.currentData.countries) || [];
+        return list.filter(function (c) { return !isSpawnCountry(c); });
+    }
+
     function renderCountries() {
         if (!window.currentData) return;
-        var countries = (window.currentData.countries || []).slice();
+        var countries = getRankedCountries().slice();
         var sortMode = window.currentSort || 'claims';
         countries.sort(function (a, b) {
             if (sortMode === 'bank') return (b.bank || 0) - (a.bank || 0);
@@ -4122,7 +4144,7 @@ window.initMapSymbolLegend = initMapSymbolLegend;
         if (!container) return;
         var data = window.currentData;
         if (!data) return;
-        var countries = (data.countries || []).slice();
+        var countries = getRankedCountries().slice();
         var sortMode = window.currentSort || 'claims';
         countries.sort(function (a, b) {
             if (sortMode === 'bank') return (b.bank || 0) - (a.bank || 0);
@@ -5733,9 +5755,12 @@ boot();
             }
         }
 
-        // Fallback: первая страна из списка
+        // Fallback: первая игровая страна — спавн-страна не в счёт.
         if (data.countries && data.countries.length > 0) {
-            return data.countries[0].name;
+            for (var j = 0; j < data.countries.length; j++) {
+                var c = data.countries[j];
+                if (String(c.type || '').toLowerCase() !== 'spawn') return c.name;
+            }
         }
 
         return null;
@@ -7969,7 +7994,9 @@ window.closeCountryPassport = closePassport;
         if (!data || !data.countries) return;
 
         var others = data.countries.filter(function (c) {
-            return c.name !== firstCountryName;
+            // Спавн-страна — фон карты, а не участник сравнений и топов.
+            var isSpawn = String(c.type || '').toLowerCase() === 'spawn';
+            return c.name !== firstCountryName && !isSpawn;
         });
         if (others.length === 0) {
             if (typeof window.showToast === 'function') {
