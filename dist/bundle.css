@@ -1481,6 +1481,73 @@ code[data-copy]:active { transform: scale(.97); }
 }
 .command-item.hidden { display: none; }
 
+/* Категории команд (v2) — пилюли-фильтры + группы */
+.cmd-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.cmd-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    background: rgba(201, 168, 96, 0.10);
+    border: 1px solid var(--brass);
+    border-radius: 14px;
+    color: var(--ink-soft);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 12.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: all .15s;
+}
+.cmd-cat-pill:hover {
+    background: rgba(201, 168, 96, 0.24);
+    color: var(--ink);
+    border-color: var(--brass-dark);
+}
+.cmd-cat-pill.active {
+    background: var(--wax);
+    border-color: var(--wax);
+    color: #F4EBD3;
+}
+.cmd-cat-pill .cnt {
+    font-size: 10.5px;
+    opacity: .7;
+    font-variant-numeric: tabular-nums;
+}
+.cmd-cat-pill.active .cnt { opacity: .85; }
+
+.commands-groups { display: block; }
+.cmd-cat-block { margin-bottom: 22px; }
+.cmd-cat-block.hidden { display: none; }
+.cmd-cat-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--brass);
+    color: var(--wax);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 15px;
+    font-weight: 400;
+}
+.cmd-cat-title .cnt {
+    font-size: 11px;
+    color: var(--ink-faded);
+    letter-spacing: .05em;
+}
+.cmd-cat-block .commands-list { margin-bottom: 0; }
+.cmd-empty {
+    padding: 10px 0;
+    color: var(--ink-faded);
+    font-size: 13px;
+    font-style: italic;
+}
+.cmd-empty.hidden { display: none; }
 /* ------------------------------------------------------------
    BONUS
    ------------------------------------------------------------ */
@@ -7297,6 +7364,9 @@ body.sheet-open { overflow: hidden; }
     }
     .commands-list { grid-template-columns: 1fr; }
     .command-item { padding: 10px 12px; }
+    .cmd-cats { gap: 6px; }
+    .cmd-cat-pill { font-size: 12px; padding: 5px 11px; }
+    .cmd-cat-title { font-size: 15px; }
 }
 
 /* ------------------------------------------------------------

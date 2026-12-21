@@ -1526,65 +1526,260 @@ function initGuideNav() {
 
 window.initGuideNav = initGuideNav;
 
-/* ============ COMMANDS ============ */
-var COMMANDS = [
-    { cmd: '/c', desc: 'Меню страны', plugin: 'Sovereignty' },
-    { cmd: '/c create МояСтрана', desc: 'Создать страну', plugin: 'Sovereignty' },
-    { cmd: '/c claim', desc: 'Захватить чанк', plugin: 'Sovereignty' },
-    { cmd: '/c unclaim', desc: 'Освободить чанк', plugin: 'Sovereignty' },
-    { cmd: '/c capital set', desc: 'Установить столицу', plugin: 'Sovereignty' },
-    { cmd: '/c capital remove', desc: 'Снять столицу', plugin: 'Sovereignty' },
-    { cmd: '/c bank deposit 5000', desc: 'Внести в казну', plugin: 'Sovereignty' },
-    { cmd: '/c bank withdraw 5000', desc: 'Снять из казны', plugin: 'Sovereignty' },
-    { cmd: '/c upgrade', desc: 'Прокачка', plugin: 'Sovereignty' },
-    { cmd: '/c boost', desc: 'Буст регенерации', plugin: 'Sovereignty' },
-    { cmd: '/c research', desc: 'Исследования', plugin: 'Sovereignty' },
-    { cmd: '/c court', desc: 'Суд', plugin: 'Sovereignty' },
-    { cmd: '/c ally Steve', desc: 'Союз', plugin: 'Sovereignty' },
-    { cmd: '/c enemy Steve', desc: 'Война', plugin: 'Sovereignty' },
-    { cmd: '/c invite Steve', desc: 'Пригласить соправителя', plugin: 'Sovereignty' },
-    { cmd: '/c accept', desc: 'Принять', plugin: 'Sovereignty' },
-    { cmd: '/c decline', desc: 'Отклонить', plugin: 'Sovereignty' },
-    { cmd: '/c panel cache reset', desc: 'Сброс кэша карты', plugin: 'Sovereignty' },
-    { cmd: '/tax', desc: 'Налоги', plugin: 'TaxCollector' },
-    { cmd: '/shop', desc: 'Рынок', plugin: 'MarketGUI' },
-    { cmd: '/shop add money 500', desc: 'Выставить за деньги', plugin: 'MarketGUI' },
-    { cmd: '/shop add DIAMOND 5', desc: 'Выставить за предметы', plugin: 'MarketGUI' },
-    { cmd: '/auc', desc: 'Аукцион', plugin: 'AuctionHouse' },
-    { cmd: '/auc add 1000', desc: 'Лот за 1000 монет', plugin: 'AuctionHouse' },
-    { cmd: '/auc add 1000 60 buyout 5000', desc: 'Лот с buyout', plugin: 'AuctionHouse' },
-    { cmd: '/auc add DIAMOND 5', desc: 'Лот со ставками изумрудами', plugin: 'AuctionHouse' },
-    { cmd: '/auc bid 1 1500', desc: 'Ставка деньгами', plugin: 'AuctionHouse' },
-    { cmd: '/auc biditem 1 DIAMOND 10', desc: 'Ставка предметами', plugin: 'AuctionHouse' },
-    { cmd: '/auc buy 1', desc: 'Мгновенный выкуп', plugin: 'AuctionHouse' },
-    { cmd: '/bounty Steve 5000', desc: 'Награда', plugin: 'Bounty' },
-    { cmd: '/bounty list', desc: 'Топ наград', plugin: 'Bounty' },
-    { cmd: '/roll', desc: 'Казино', plugin: 'RollGame' },
-    { cmd: '/roll slots 1000', desc: 'Слоты', plugin: 'RollGame' },
-    { cmd: '/roll crash 1000', desc: 'Crash', plugin: 'RollGame' },
-    { cmd: '/roll upgrade', desc: 'Апгрейдер', plugin: 'RollGame' },
-    { cmd: '/roll stairs 1000', desc: 'Лестница', plugin: 'RollGame' },
-    { cmd: '/roll poker', desc: 'Покер', plugin: 'RollGame' },
-    { cmd: '/bal', desc: 'Баланс', plugin: 'EssentialsX' },
-    { cmd: '/pay Steve 1000', desc: 'Перевод', plugin: 'EssentialsX' },
-    { cmd: '/sethome', desc: 'Дом', plugin: 'EssentialsX' },
-    { cmd: '/home', desc: 'Домой', plugin: 'EssentialsX' },
-    { cmd: '/jobs browse', desc: 'Профессии', plugin: 'Jobs' },
-    { cmd: '/skin Steve', desc: 'Скин', plugin: 'SkinsRestorer' }
+/* ============ COMMANDS (v2: категории) ============ */
+
+/* Порядок категорий = порядок групп на странице. */
+var CMD_CATEGORIES = [
+    { key: 'country',   label: '🏛️ Страна и власть' },
+    { key: 'territory', label: '🗺️ Территория' },
+    { key: 'energy',    label: '⚡ Энергия и наука' },
+    { key: 'diplomacy', label: '🤝 Дипломатия и войны' },
+    { key: 'economy',   label: '💰 Экономика и казна' },
+    { key: 'market',    label: '🏪 Рынок и аукцион' },
+    { key: 'bounty',    label: '💀 Наёмники' },
+    { key: 'casino',    label: '🎰 Казино' },
+    { key: 'quests',    label: '📜 Квесты' },
+    { key: 'daily',     label: '🎁 Ежедневные награды' },
+    { key: 'menu',      label: '🚪 Меню и телепорты' },
+    { key: 'chat',      label: '💬 Чат и скины' },
+    { key: 'admin',     label: '🛠 Админ-команды' }
 ];
 
+var COMMANDS = [
+    /* --- Страна и власть (Sovereignty) --- */
+    { cmd: '/c', cat: 'country', desc: 'Меню страны (алиасы /country, /sov, /state)', plugin: 'Sovereignty' },
+    { cmd: '/c create МояСтрана', cat: 'country', desc: 'Создать страну', plugin: 'Sovereignty' },
+    { cmd: '/c rename НовоеИмя', cat: 'country', desc: 'Переименовать страну', plugin: 'Sovereignty' },
+    { cmd: '/c info', cat: 'country', desc: 'Инфо о стране: чанки, энергия, казна, долг', plugin: 'Sovereignty' },
+    { cmd: '/c info Steve', cat: 'country', desc: 'Инфо о чужой стране', plugin: 'Sovereignty' },
+    { cmd: '/c list', cat: 'country', desc: 'Список стран', plugin: 'Sovereignty' },
+    { cmd: '/c top claims', cat: 'country', desc: 'Топ стран (bank / energy)', plugin: 'Sovereignty' },
+    { cmd: '/c capital set', cat: 'country', desc: 'Установить столицу', plugin: 'Sovereignty' },
+    { cmd: '/c capital info', cat: 'country', desc: 'Инфо о столице', plugin: 'Sovereignty' },
+    { cmd: '/c capital remove', cat: 'country', desc: 'Снять столицу', plugin: 'Sovereignty' },
+    { cmd: '/c roles', cat: 'country', desc: 'Состав страны и роли', plugin: 'Sovereignty' },
+    { cmd: '/c setrole Steve treasurer', cat: 'country', desc: 'Выдать роль (co_ruler, treasurer, knight…)', plugin: 'Sovereignty' },
+    { cmd: '/c invite Steve knight', cat: 'country', desc: 'Пригласить игрока (роль по умолчанию resident)', plugin: 'Sovereignty' },
+    { cmd: '/c accept', cat: 'country', desc: 'Принять приглашение', plugin: 'Sovereignty' },
+    { cmd: '/c decline', cat: 'country', desc: 'Отклонить приглашение', plugin: 'Sovereignty' },
+    { cmd: '/c kick Steve', cat: 'country', desc: 'Исключить из страны', plugin: 'Sovereignty' },
+    { cmd: '/c abdicate Steve', cat: 'country', desc: 'Передать престол (подтверждение «да»)', plugin: 'Sovereignty' },
+    { cmd: '/c achievements', cat: 'country', desc: '15 достижений страны', plugin: 'Sovereignty' },
+    { cmd: '/c empire', cat: 'country', desc: 'Титул и косметика (алиас /c title)', plugin: 'Sovereignty' },
+    { cmd: '/c rift enter', cat: 'country', desc: 'Войти в Разлом (leave / status)', plugin: 'Sovereignty' },
+
+    /* --- Территория --- */
+    { cmd: '/c claim', cat: 'territory', desc: 'Захватить чанк (2 энергии)', plugin: 'Sovereignty' },
+    { cmd: '/c unclaim', cat: 'territory', desc: 'Освободить чанк', plugin: 'Sovereignty' },
+    { cmd: '/c autoclaim', cat: 'territory', desc: 'Автозахват при перемещении (тумблер)', plugin: 'Sovereignty' },
+    { cmd: '/c seechunk', cat: 'territory', desc: 'Границы чанка', plugin: 'Sovereignty' },
+    { cmd: '/c map', cat: 'territory', desc: 'ASCII-карта, радиус 7 чанков', plugin: 'Sovereignty' },
+    { cmd: '/c unstuck', cat: 'territory', desc: 'Выброс с чужой территории (50–100 блоков)', plugin: 'Sovereignty' },
+    { cmd: '/c chunkupgrade', cat: 'territory', desc: 'Тип чанка, щит и освобождение', plugin: 'Sovereignty' },
+
+    /* --- Энергия и наука --- */
+    { cmd: '/c buyenergy 50', cat: 'energy', desc: 'Купить энергию (1000 за единицу)', plugin: 'Sovereignty' },
+    { cmd: '/c boost', cat: 'energy', desc: 'Буст регена: 5000, +2/час на час', plugin: 'Sovereignty' },
+    { cmd: '/c miningboost', cat: 'energy', desc: 'Горный буст: HASTE на 900 с + 60 с/чанк', plugin: 'Sovereignty' },
+    { cmd: '/c upgrade', cat: 'energy', desc: 'Прокачка: энергия, реген, чанки, фермы', plugin: 'Sovereignty' },
+    { cmd: '/c research', cat: 'energy', desc: '8 технологий за очки науки', plugin: 'Sovereignty' },
+
+    /* --- Дипломатия и войны --- */
+    { cmd: '/c ally Steve', cat: 'diplomacy', desc: 'Предложить союз', plugin: 'Sovereignty' },
+    { cmd: '/c enemy Steve', cat: 'diplomacy', desc: 'Объявить войну', plugin: 'Sovereignty' },
+    { cmd: '/c neutral Steve', cat: 'diplomacy', desc: 'Нейтралитет', plugin: 'Sovereignty' },
+    { cmd: '/c pact trade Steve', cat: 'diplomacy', desc: 'Пакт: trade, military, defense, nonaggression', plugin: 'Sovereignty' },
+    { cmd: '/c surrender', cat: 'diplomacy', desc: 'Капитулировать (репарации 20%)', plugin: 'Sovereignty' },
+    { cmd: '/c court file Steve гриферство', cat: 'diplomacy', desc: 'Жалоба в международный суд', plugin: 'Sovereignty' },
+
+    /* --- Экономика и казна --- */
+    { cmd: '/bal', cat: 'economy', desc: 'Баланс', plugin: 'EssentialsX' },
+    { cmd: '/pay Steve 1000', cat: 'economy', desc: 'Перевод игроку', plugin: 'EssentialsX' },
+    { cmd: '/c bank deposit 5000', cat: 'economy', desc: 'Внести в казну (или all)', plugin: 'Sovereignty' },
+    { cmd: '/c bank withdraw 2500', cat: 'economy', desc: 'Снять из казны (право manage_bank)', plugin: 'Sovereignty' },
+    { cmd: '/c tax info', cat: 'economy', desc: 'Подушный налог и долги', plugin: 'Sovereignty' },
+    { cmd: '/c tax set 250', cat: 'economy', desc: 'Ставка подушного налога', plugin: 'Sovereignty' },
+    { cmd: '/c tax pay', cat: 'economy', desc: 'Оплатить свой налоговый долг', plugin: 'Sovereignty' },
+    { cmd: '/tax', cat: 'economy', desc: 'GUI налогов страны (каждые 5 игровых дней)', plugin: 'TaxCollectorV3' },
+    { cmd: '/tax pay', cat: 'economy', desc: 'Погасить долг страны', plugin: 'TaxCollectorV3' },
+    { cmd: '/tax debts', cat: 'economy', desc: 'Долги и просрочки', plugin: 'TaxCollectorV3' },
+
+    /* --- Рынок и аукцион --- */
+    { cmd: '/shop', cat: 'market', desc: 'Рынок игроков', plugin: 'MarketGUI' },
+    { cmd: '/shop add DIAMOND 5', cat: 'market', desc: 'Лот за предметы (5 DIAMOND)', plugin: 'MarketGUI' },
+    { cmd: '/shop add money 500', cat: 'market', desc: 'Лот за деньги', plugin: 'MarketGUI' },
+    { cmd: '/shop add DIAMOND 5 money 500', cat: 'market', desc: 'Смешанная цена', plugin: 'MarketGUI' },
+    { cmd: '/shop add money 500 for Steve', cat: 'market', desc: 'Личный лот для игрока', plugin: 'MarketGUI' },
+    { cmd: '/shop sell', cat: 'market', desc: 'Мои лоты: снять с продажи', plugin: 'MarketGUI' },
+    { cmd: '/shop order DIAMOND 64 10', cat: 'market', desc: 'Заказ «куплю 64 по 10»', plugin: 'MarketGUI' },
+    { cmd: '/shop orders', cat: 'market', desc: 'Список заказов рынка', plugin: 'MarketGUI' },
+    { cmd: '/auc', cat: 'market', desc: 'Аукцион', plugin: 'AuctionHouse' },
+    { cmd: '/auc add 1000 60', cat: 'market', desc: 'Лот за 1000 монет на 60 минут', plugin: 'AuctionHouse' },
+    { cmd: '/auc add 1000 60 buyout 5000', cat: 'market', desc: 'Лот с ценой мгновенного выкупа', plugin: 'AuctionHouse' },
+    { cmd: '/auc add 1000 60 category weapons', cat: 'market', desc: 'Лот с явной категорией', plugin: 'AuctionHouse' },
+    { cmd: '/auc add DIAMOND 32 60', cat: 'market', desc: 'Лот со ставками предметами', plugin: 'AuctionHouse' },
+    { cmd: '/auc bid 12 1500', cat: 'market', desc: 'Денежная ставка', plugin: 'AuctionHouse' },
+    { cmd: '/auc biditem 12 DIAMOND 64', cat: 'market', desc: 'Ставка предметами', plugin: 'AuctionHouse' },
+    { cmd: '/auc buy 12', cat: 'market', desc: 'Мгновенный выкуп по buyout', plugin: 'AuctionHouse' },
+    { cmd: '/auc info 12', cat: 'market', desc: 'Детали лота', plugin: 'AuctionHouse' },
+    { cmd: '/auc cancel 12', cat: 'market', desc: 'Отменить свой лот (только без ставок)', plugin: 'AuctionHouse' },
+
+    /* --- Наёмники --- */
+    { cmd: '/bounty', cat: 'bounty', desc: 'Меню наград (алиас /bounty menu)', plugin: 'Bounty' },
+    { cmd: '/bounty Steve 5000', cat: 'bounty', desc: 'Назначить награду за голову', plugin: 'Bounty' },
+    { cmd: '/bounty list', cat: 'bounty', desc: 'Топ-10 целей по награде', plugin: 'Bounty' },
+    { cmd: '/bounty remove Steve', cat: 'bounty', desc: 'Снять свою долю награды', plugin: 'Bounty' },
+
+    /* --- Казино --- */
+    { cmd: '/roll', cat: 'casino', desc: 'Казино: главное меню', plugin: 'RollGame' },
+    { cmd: '/roll menu', cat: 'casino', desc: 'Список режимов (алиас games)', plugin: 'RollGame' },
+    { cmd: '/roll classic', cat: 'casino', desc: 'Классика с общим банком (алиас roulette)', plugin: 'RollGame' },
+    { cmd: '/roll bet 1000', cat: 'casino', desc: 'Ставка в текущем раунде классики', plugin: 'RollGame' },
+    { cmd: '/roll raise 500', cat: 'casino', desc: 'Повысить ставку (алиас add)', plugin: 'RollGame' },
+    { cmd: '/roll duel 5000', cat: 'casino', desc: 'Дуэль 1×1, выплата ×2', plugin: 'RollGame' },
+    { cmd: '/roll crash 1000', cat: 'casino', desc: 'Crash: растущий множитель', plugin: 'RollGame' },
+    { cmd: '/roll mines 1000 3 5', cat: 'casino', desc: 'Mines: ставка, мины, размер поля', plugin: 'RollGame' },
+    { cmd: '/roll slots 1000', cat: 'casino', desc: 'Слоты — до ×200', plugin: 'RollGame' },
+    { cmd: '/roll wheel 1000', cat: 'casino', desc: 'Колесо — до ×5', plugin: 'RollGame' },
+    { cmd: '/roll stairs 1000', cat: 'casino', desc: 'Лестница — до ×42', plugin: 'RollGame' },
+    { cmd: '/roll poker', cat: 'casino', desc: 'Покер: столы и лобби', plugin: 'RollGame' },
+    { cmd: '/roll poker create 500', cat: 'casino', desc: 'Создать стол (бай-ин от 100)', plugin: 'RollGame' },
+    { cmd: '/roll poker join 1', cat: 'casino', desc: 'Сесть за стол по id', plugin: 'RollGame' },
+    { cmd: '/roll poker start', cat: 'casino', desc: 'Начать раздачу', plugin: 'RollGame' },
+    { cmd: '/roll poker raise 200', cat: 'casino', desc: 'Повысить ставку в покере', plugin: 'RollGame' },
+    { cmd: '/roll poker leave', cat: 'casino', desc: 'Выйти из-за стола (стек вернётся)', plugin: 'RollGame' },
+    { cmd: '/roll poker top', cat: 'casino', desc: 'Недельный топ покера', plugin: 'RollGame' },
+    { cmd: '/roll poker history', cat: 'casino', desc: 'История раздач', plugin: 'RollGame' },
+    { cmd: '/roll stats', cat: 'casino', desc: 'Личная статистика', plugin: 'RollGame' },
+    { cmd: '/roll jackpot', cat: 'casino', desc: 'Текущий джекпот', plugin: 'RollGame' },
+    { cmd: '/roll top', cat: 'casino', desc: 'Рейтинг игроков', plugin: 'RollGame' },
+    { cmd: '/roll info', cat: 'casino', desc: 'Справка по казино', plugin: 'RollGame' },
+
+    /* --- Квесты --- */
+    { cmd: '/quests', cat: 'quests', desc: 'Ежедневные квесты (алиасы /quest, /q)', plugin: 'QuestSystem' },
+    { cmd: '/quests claim daily', cat: 'quests', desc: 'Забрать награды (all — все тиры)', plugin: 'QuestSystem' },
+    { cmd: '/quests claim story', cat: 'quests', desc: 'Награда шага обучения', plugin: 'QuestSystem' },
+    { cmd: '/quests tokens', cat: 'quests', desc: 'Баланс токенов', plugin: 'QuestSystem' },
+    { cmd: '/quests shop', cat: 'quests', desc: 'Магазин токенов', plugin: 'QuestSystem' },
+    { cmd: '/quests reroll daily', cat: 'quests', desc: 'Заменить квест (10 токенов)', plugin: 'QuestSystem' },
+    { cmd: '/quests story', cat: 'quests', desc: 'Цепочка обучения (алиас tutorial)', plugin: 'QuestSystem' },
+    { cmd: '/quests list daily', cat: 'quests', desc: 'Список квестов периода', plugin: 'QuestSystem' },
+    { cmd: '/quests help', cat: 'quests', desc: 'Справка', plugin: 'QuestSystem' },
+
+    /* --- Ежедневные награды --- */
+    { cmd: '/daily', cat: 'daily', desc: 'Календарь наград (алиасы /reward, /claim)', plugin: 'DailyRewards' },
+    { cmd: '/daily menu', cat: 'daily', desc: 'Тот же календарь', plugin: 'DailyRewards' },
+    { cmd: '/daily top', cat: 'daily', desc: 'Топ-10 по стрику', plugin: 'DailyRewards' },
+
+    /* --- Меню и телепорты --- */
+    { cmd: '/menu', cat: 'menu', desc: 'Главное меню сервера (hub, menus, navigator)', plugin: 'ServerMenu' },
+    { cmd: '/warp', cat: 'menu', desc: 'Список точек телепорта', plugin: 'ServerMenu' },
+    { cmd: '/warp spawn', cat: 'menu', desc: 'Телепорт на точку', plugin: 'ServerMenu' },
+    { cmd: '/spawn', cat: 'menu', desc: 'Телепорт на спавн', plugin: 'ServerMenu' },
+    { cmd: '/market', cat: 'menu', desc: 'Телепорт к рынку', plugin: 'ServerMenu' },
+    { cmd: '/casino', cat: 'menu', desc: 'Телепорт к казино (само казино — /roll)', plugin: 'ServerMenu' },
+    { cmd: '/sethome', cat: 'menu', desc: 'Поставить точку дома', plugin: 'EssentialsX' },
+    { cmd: '/home', cat: 'menu', desc: 'Телепорт домой', plugin: 'EssentialsX' },
+
+    /* --- Чат и скины --- */
+    { cmd: '/chatprefix', cat: 'chat', desc: 'Переключить метку страны в чате (алиас /cp)', plugin: 'ChatCountryPrefix' },
+    { cmd: '/chatprefix off', cat: 'chat', desc: 'Скрыть метку страны', plugin: 'ChatCountryPrefix' },
+    { cmd: '/skin Steve', cat: 'chat', desc: 'Установить скин', plugin: 'SkinsRestorer' },
+    { cmd: '/skin clear', cat: 'chat', desc: 'Убрать скин', plugin: 'SkinsRestorer' },
+
+    /* --- Админ-команды --- */
+    { cmd: '/c reload', cat: 'admin', desc: 'Перезагрузить конфиг и кэши', plugin: 'Sovereignty' },
+    { cmd: '/c admin giveenergy Steve 50', cat: 'admin', desc: 'Выдать энергию', plugin: 'Sovereignty' },
+    { cmd: '/c admin removeenergy Steve 10', cat: 'admin', desc: 'Снять энергию', plugin: 'Sovereignty' },
+    { cmd: '/c admin removechunk Steve', cat: 'admin', desc: 'Удалить чанки игрока', plugin: 'Sovereignty' },
+    { cmd: '/c tax collect', cat: 'admin', desc: 'Принудительный сбор налога', plugin: 'Sovereignty' },
+    { cmd: '/c court admin close 12', cat: 'admin', desc: 'Закрыть дело (cancel — отменить)', plugin: 'Sovereignty' },
+    { cmd: '/c panel status', cat: 'admin', desc: 'Статус веб-панели', plugin: 'Sovereignty' },
+    { cmd: '/c panel push', cat: 'admin', desc: 'Выгрузить данные панели', plugin: 'Sovereignty' },
+    { cmd: '/c panel cache reset', cat: 'admin', desc: 'Сброс кэша карты', plugin: 'Sovereignty' },
+    { cmd: '/c panel prerender 5', cat: 'admin', desc: 'Прогрузка карты (cancel — отмена)', plugin: 'Sovereignty' },
+    { cmd: '/c panel skins upload Steve', cat: 'admin', desc: 'Загрузить скин на панель', plugin: 'Sovereignty' },
+    { cmd: '/c event list', cat: 'admin', desc: 'Ивенты (start/stop rift)', plugin: 'Sovereignty' },
+    { cmd: '/c spawn create Спавн 3', cat: 'admin', desc: 'Создать спавн-страну радиусом 3', plugin: 'Sovereignty' },
+    { cmd: '/c spawn add Спавн', cat: 'admin', desc: 'Добавить текущий чанк в спавн', plugin: 'Sovereignty' },
+    { cmd: '/c spawn list', cat: 'admin', desc: 'Список спавн-стран', plugin: 'Sovereignty' },
+    { cmd: '/tax admin collect', cat: 'admin', desc: 'Собрать налог сейчас', plugin: 'TaxCollectorV3' },
+    { cmd: '/tax admin info Steve', cat: 'admin', desc: 'Долг и просрочки игрока', plugin: 'TaxCollectorV3' },
+    { cmd: '/tax admin clear Steve', cat: 'admin', desc: 'Обнулить долг и просрочки', plugin: 'TaxCollectorV3' },
+    { cmd: '/quests admin reset Steve daily', cat: 'admin', desc: 'Сбросить период квестов', plugin: 'QuestSystem' },
+    { cmd: '/quests admin tokens Steve add 10', cat: 'admin', desc: 'Изменить баланс токенов', plugin: 'QuestSystem' },
+    { cmd: '/quests admin integrations', cat: 'admin', desc: 'Статус плагинов-источников', plugin: 'QuestSystem' },
+    { cmd: '/menu reload', cat: 'admin', desc: 'Перечитать меню и точки', plugin: 'ServerMenu' },
+    { cmd: '/shop reload', cat: 'admin', desc: 'Перечитать конфиг рынка', plugin: 'MarketGUI' },
+    { cmd: '/roll finish', cat: 'admin', desc: 'Завершить текущую игру', plugin: 'RollGame' }
+];
+
+function renderCommand(c) {
+    return '<div class="command-item"><div class="cmd-name"><code data-copy="' + escapeAttr(c.cmd) + '">' + escapeHtml(c.cmd) + '</code></div><div class="cmd-desc">' + escapeHtml(c.desc) + '</div><div class="cmd-plugin">' + escapeHtml(c.plugin) + '</div></div>';
+}
+
 function initCommandSearch() {
-    var list = document.getElementById('commands-list'); if (!list) return;
-    list.innerHTML = COMMANDS.map(function (c) {
-        return '<div class="command-item"><div class="cmd-name"><code data-copy="' + escapeAttr(c.cmd) + '">' + escapeHtml(c.cmd) + '</code></div><div class="cmd-desc">' + escapeHtml(c.desc) + '</div><div class="cmd-plugin">' + escapeHtml(c.plugin) + '</div></div>';
-    }).join('');
-    var inp = document.getElementById('cmd-search'); if (!inp) return;
-    inp.addEventListener('input', function () {
-        var q = inp.value.trim().toLowerCase();
-        document.querySelectorAll('.command-item').forEach(function (item) {
-            item.classList.toggle('hidden', q.length > 0 && item.textContent.toLowerCase().indexOf(q) === -1);
-        });
+    var list = document.getElementById('commands-list');
+    if (!list) return;
+
+    var byCat = {};
+    COMMANDS.forEach(function (c) {
+        if (!byCat[c.cat]) byCat[c.cat] = [];
+        byCat[c.cat].push(c);
     });
+
+    var groupsHtml = '';
+    var pillsHtml = '<button class="cmd-cat-pill active" type="button" data-cat="all">Все <span class="cnt">' + COMMANDS.length + '</span></button>';
+    CMD_CATEGORIES.forEach(function (cat) {
+        var items = byCat[cat.key] || [];
+        if (!items.length) return;
+        pillsHtml += '<button class="cmd-cat-pill" type="button" data-cat="' + cat.key + '">' +
+            escapeHtml(cat.label) + ' <span class="cnt">' + items.length + '</span></button>';
+        groupsHtml += '<section class="cmd-cat-block" data-cat="' + cat.key + '">' +
+            '<h3 class="cmd-cat-title">' + escapeHtml(cat.label) + ' <span class="cnt">' + items.length + '</span></h3>' +
+            '<div class="commands-list">' + items.map(renderCommand).join('') + '</div>' +
+            '</section>';
+    });
+    groupsHtml += '<div class="cmd-empty hidden" id="cmd-empty">Ничего не найдено — попробуй другой запрос или категорию.</div>';
+    list.innerHTML = groupsHtml;
+
+    var pills = document.getElementById('cmd-cats');
+    if (pills) pills.innerHTML = pillsHtml;
+
+    var inp = document.getElementById('cmd-search');
+    var activeCat = 'all';
+
+    function applyFilter() {
+        var q = inp ? inp.value.trim().toLowerCase() : '';
+        var shown = 0;
+        list.querySelectorAll('.cmd-cat-block').forEach(function (block) {
+            var visible = 0;
+            block.querySelectorAll('.command-item').forEach(function (item) {
+                var matchQ = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+                var matchCat = activeCat === 'all' || block.dataset.cat === activeCat;
+                var show = matchQ && matchCat;
+                item.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+            block.classList.toggle('hidden', visible === 0);
+            shown += visible;
+        });
+        var empty = document.getElementById('cmd-empty');
+        if (empty) empty.classList.toggle('hidden', shown !== 0);
+    }
+
+    if (inp) inp.addEventListener('input', applyFilter);
+    if (pills) pills.addEventListener('click', function (e) {
+        var btn = e.target.closest('.cmd-cat-pill');
+        if (!btn) return;
+        activeCat = btn.dataset.cat || 'all';
+        pills.querySelectorAll('.cmd-cat-pill').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+        });
+        applyFilter();
+    });
+
+    applyFilter();
 }
 
 /* ============ UTILS ============ */

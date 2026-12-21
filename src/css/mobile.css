@@ -714,6 +714,9 @@ body.sheet-open { overflow: hidden; }
     }
     .commands-list { grid-template-columns: 1fr; }
     .command-item { padding: 10px 12px; }
+    .cmd-cats { gap: 6px; }
+    .cmd-cat-pill { font-size: 12px; padding: 5px 11px; }
+    .cmd-cat-title { font-size: 15px; }
 }
 
 /* ------------------------------------------------------------

@@ -33,14 +33,14 @@
      TILES_VERSION  — только при перегенерации карты
    ============================================================ */
 
-var STATIC_VERSION = 'v7-690064a0';
+var STATIC_VERSION = 'v7-e2002292';
 var TILES_VERSION  = 't2';
 var OFFLINE_URL    = './offline.html';
 
 /* Подставляет build.ps1: те же ?v=, что в index.html. Без этого
    precache клал бы бандлы без версии, а exact-match их не находил. */
-var CSS_VERSION = 'bccdde36';
-var JS_VERSION  = '1c5b8662';
+var CSS_VERSION = '418389f3';
+var JS_VERSION  = 'd808a4d9';
 
 var CACHE_STATIC = 'sovereignty-static-' + STATIC_VERSION;
 var CACHE_TILES  = 'sovereignty-tiles-'  + TILES_VERSION;
